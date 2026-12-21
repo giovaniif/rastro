@@ -1,0 +1,6 @@
+.env
+/build/
+rastro
+*.log
+node_modules/
+.DS_Store

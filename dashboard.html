@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rastro · Saúde do app</title>
+  <style>
+    @font-face {
+      font-family: Manrope;
+      src: url(data:font/woff2;base64,__FONT__);
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6fa;
+      color: #1e2032;
+      font:
+        550 14px Manrope,
+        system-ui,
+        sans-serif;
+      --purple: #6548ed;
+      --ink: #17192a;
+      --line: #e5e7f0;
+      --muted: #707587;
+      --red: #da4659;
+      --green: #09866e;
+      --orange: #c66b1d;
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    input,
+    select {
+      color: inherit;
+      font: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      padding: 0;
+      border: 0;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #a595ff;
+      outline-offset: 3px;
+    }
+    button:hover:not(:disabled) {
+      filter: brightness(0.91);
+    }
+    a {
+      color: var(--purple);
+    }
+    .icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .flex,
+    .bar,
+    nav button,
+    .control,
+    .tag,
+    .brand,
+    .legend,
+    .source {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar {
+      justify-content: space-between;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 31px;
+      line-height: 1.18;
+      letter-spacing: -1.35px;
+      font-weight: 800;
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.52px;
+      font-weight: 800;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    small,
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    strong,
+    b {
+      font-weight: 800;
+    }
+    code,
+    .mono {
+      font:
+        12px ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+    }
+    aside {
+      background: #18192b;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 216px;
+      padding: 32px 16px 24px;
+      color: #a9acc2;
+      display: flex;
+      flex-direction: column;
+      z-index: 4;
+    }
+    .brand {
+      font-size: 25px;
+      letter-spacing: -1px;
+      font-weight: 800;
+      color: white;
+      margin: 0 11px 38px;
+      gap: 11px;
+    }
+    .brand svg {
+      width: 35px;
+      height: 35px;
+    }
+    .group {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      color: #8d90ac;
+      font-weight: 800;
+      margin: 26px 15px 10px;
+    }
+    nav button,
+    .side {
+      width: 100%;
+      text-align: left;
+      gap: 13px;
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-weight: 650;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    nav button.active {
+      background: #373256;
+      color: #f7f6ff;
+    }
+    nav button.active .icon {
+      color: #b8aaff;
+    }
+    nav button:hover,
+    .side:hover {
+      color: white;
+      background: #292b40;
+    }
+    .source {
+      margin: 0 6px 6px;
+      padding: 13px 10px;
+      border: 1px solid #34364d;
+      border-radius: 11px;
+      font-weight: 720;
+      color: #e7e7f4;
+    }
+    .source small {
+      color: #a4a5bb;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .source .icon {
+      color: #b7adff;
+    }
+    .side {
+      margin-top: auto;
+      border-top: 1px solid #36374a;
+      border-radius: 0;
+      text-decoration: none;
+      color: #bcbfd7;
+      display: flex;
+      align-items: center;
+      padding-top: 20px;
+    }
+    .page {
+      margin-left: 216px;
+      padding: 30px clamp(20px, 3vw, 54px) 45px;
+      max-width: 1790px;
+    }
+    .crumb {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+    .crumb strong {
+      color: #303246;
+    }
+    .crumb .icon {
+      width: 15px;
+    }
+    .tag {
+      display: inline-flex;
+      font-size: 11px;
+      font-weight: 750;
+      gap: 6px;
+      line-height: 1.3;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #efedfe;
+      color: #6647dc;
+      white-space: nowrap;
+    }
+    .dot {
+      background: currentColor;
+      border-radius: 50%;
+      height: 7px;
+      width: 7px;
+      display: inline-block;
+      flex: none;
+    }
+    .good {
+      background: #e1f7f0;
+      color: var(--green);
+    }
+    .bad {
+      background: #ffebee;
+      color: var(--red);
+    }
+    .warn {
+      background: #fff1df;
+      color: #a75c16;
+    }
+    .heading {
+      margin: 0 0 22px;
+    }
+    .control,
+    select,
+    input[type="search"] {
+      border: 1px solid #e0e2ed;
+      border-radius: 9px;
+      background: white;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 680;
+      min-height: 39px;
+      box-shadow: 0 1px 2px #22253c05;
+    }
+    .control .icon {
+      width: 16px;
+    }
+    .filters {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      padding-right: 8px;
+    }
+    .panel {
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 2px 4px #22253c03;
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .metric {
+      padding: 18px 19px;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric .flex {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5e6076;
+    }
+    .metric .pic,
+    .badge {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--wash);
+      color: var(--color);
+      flex: none;
+    }
+    .metric strong {
+      display: block;
+      font-size: 29px;
+      letter-spacing: -1.25px;
+      margin: 10px 0 4px;
+      line-height: 1.15;
+    }
+    .metric small {
+      font-size: 11px;
+    }
+    .spark {
+      position: absolute;
+      right: 14px;
+      bottom: 29px;
+      width: 32%;
+      max-width: 110px;
+    }
+    .mid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(315px, 1fr);
+      gap: 17px;
+      margin: 18px 0;
+    }
+    .pad {
+      padding: 21px 22px;
+    }
+    .legend {
+      gap: 15px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend i {
+      height: 8px;
+      width: 8px;
+    }
+    .graph {
+      height: 227px;
+      position: relative;
+      margin-top: 19px;
+    }
+    .graph svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+    .graph text {
+      font: 11px Manrope;
+      fill: #888c9f;
+    }
+    .graph line {
+      stroke: #e6e7ef;
+      stroke-dasharray: 4 4;
+    }
+    .graph .pointer {
+      stroke: #8e86b8;
+      stroke-width: 1.2;
+    }
+    .tooltip {
+      position: absolute;
+      transform: translateX(-50%);
+      top: 8px;
+      background: var(--ink);
+      font-size: 12px;
+      color: #fff;
+      padding: 10px;
+      border-radius: 9px;
+      box-shadow: 0 7px 20px #22253c1c;
+      pointer-events: none;
+    }
+    .link {
+      color: var(--purple);
+      font-weight: 750;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .issue {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      width: 100%;
+      text-align: left;
+      gap: 11px;
+    }
+    .issue:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .issue:hover,
+    .row:hover {
+      background: #f9f8ff;
+    }
+    .issue b,
+    .row b {
+      font-size: 13px;
+      letter-spacing: -0.22px;
+    }
+    .ellipsis {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .issue small {
+      font-size: 11px;
+      display: block;
+      margin-top: 3px;
+    }
+    .issue .badge {
+      width: 35px;
+      height: 35px;
+    }
+    .issue .tag {
+      font-size: 12px;
+      padding: 5px 10px;
+      color: #51556e;
+      background: #f3f4f9;
+    }
+    .panelhead {
+      padding: 19px 22px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 1.1fr 0.9fr 0.95fr 20px;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+      padding: 15px 22px;
+      border-top: 1px solid #edeef4;
+      font-size: 12px;
+    }
+    .row .icon {
+      width: 16px;
+    }
+    .columns {
+      font-size: 11px;
+      letter-spacing: 0.05px;
+      background: #fafbfe;
+      font-weight: 720;
+      color: var(--muted);
+      padding-top: 11px;
+      padding-bottom: 11px;
+    }
+    .row .tag {
+      justify-self: start;
+    }
+    .textbtn {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .rows .row:last-child {
+      border-radius: 0 0 16px 16px;
+    }
+    .empty {
+      text-align: center;
+      padding: 46px 18px;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+    .empty b {
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .empty a {
+      display: block;
+      margin-top: 10px;
+    }
+    .pager {
+      border-top: 1px solid var(--line);
+      padding: 16px 22px;
+    }
+    .pager button {
+      font-weight: 750;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+    .list .issue {
+      padding: 16px 2px;
+    }
+    .list .issue b {
+      font-size: 15px;
+    }
+    .list {
+      margin-top: 18px;
+    }
+    .list .issue small {
+      font-size: 12px;
+    }
+    .perf {
+      margin-top: 12px;
+    }
+    .perfrow {
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 150px 1fr 90px 90px;
+      align-items: center;
+      gap: 15px;
+      font-size: 13px;
+    }
+    .track {
+      height: 8px;
+      background: #eeedf9;
+      border-radius: 8px;
+    }
+    .track i {
+      display: block;
+      background: #8873ed;
+      height: 100%;
+      border-radius: 8px;
+    }
+    dialog {
+      color: inherit;
+      border: 0;
+      background: white;
+      border-radius: 22px;
+      padding: 0;
+      width: min(890px, 94vw);
+      max-height: 91dvh;
+      box-shadow: 0 24px 90px #1313314d;
+    }
+    dialog::backdrop {
+      background: #18162878;
+      backdrop-filter: blur(3px);
+    }
+    .detail {
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 2;
+      border-bottom: 1px solid var(--line);
+    }
+    .close {
+      background: #f4f4f9;
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .replay {
+      display: grid;
+      grid-template-columns: 295px 1fr;
+      min-height: 485px;
+    }
+    .player {
+      background: #1c1b30;
+      color: #fff;
+      padding: 25px 23px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    .phone {
+      width: 190px;
+      border-radius: 27px;
+      border: 4px solid #51516c;
+      background: linear-gradient(140deg, #332e60, #282445);
+      padding: 13px;
+      height: 315px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .phone::before,
+    .phone::after {
+      position: absolute;
+      content: "";
+      height: 4px;
+      width: 46px;
+      border-radius: 9px;
+      background: #666488;
+      top: 12px;
+    }
+    .phone::after {
+      top: auto;
+      bottom: 10px;
+      background: #c4bee7;
+      width: 65px;
+    }
+    .phone .icon {
+      width: 42px;
+      height: 42px;
+      color: #c5baff;
+    }
+    .phone small {
+      color: #cecae4;
+    }
+    .phone b {
+      font-size: 19px;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .phone .tag {
+      white-space: normal;
+      word-break: break-word;
+    }
+    .player input {
+      accent-color: #b2a5ff;
+      width: 100%;
+      cursor: pointer;
+    }
+    .player small {
+      color: #c5c3dc;
+      font-size: 11px;
+    }
+    .player button {
+      background: #423d66;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+    }
+    .player #play {
+      width: 42px;
+      height: 42px;
+      background: #8b76fa;
+    }
+    .player .bar {
+      width: 100%;
+    }
+    .trace {
+      min-width: 0;
+      padding: 15px 19px;
+    }
+    .tabs {
+      border-bottom: 1px solid var(--line);
+      gap: 18px;
+      display: flex;
+    }
+    .tabs button {
+      font-size: 12px;
+      padding: 10px 0 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .tabs .active {
+      color: var(--purple);
+      border-bottom: 2px solid var(--purple);
+    }
+    .events {
+      max-height: 420px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .event {
+      display: flex;
+      text-align: left;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 12px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin: 3px 0;
+    }
+    .event.active {
+      background: #f0edff;
+      color: #573ad1;
+    }
+    .event:hover {
+      background: #f5f5fa;
+    }
+    .event small {
+      font-size: 11px;
+    }
+    .event code {
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .event .badge {
+      height: 25px;
+      width: 25px;
+    }
+    .event .icon {
+      width: 14px;
+    }
+    .frames {
+      font:
+        11px/1.8 ui-monospace,
+        monospace;
+      overflow-wrap: anywhere;
+      background: #f6f6fa;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 9px;
+    }
+    .frames b {
+      color: var(--red);
+    }
+    .stack {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sheettitle {
+      max-width: calc(100% - 46px);
+    }
+    .sheettitle h2 {
+      overflow-wrap: anywhere;
+    }
+    .footer {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 15px 0;
+    }
+    .search {
+      margin: 0 0 16px;
+      width: min(100%, 360px);
+    }
+    @media (min-width: 1650px) {
+      .page {
+        margin: auto;
+        padding-left: 270px;
+      }
+    }
+    @media (max-width: 1200px) {
+      aside {
+        width: 175px;
+        padding: 22px 10px;
+      }
+      .page {
+        margin-left: 175px;
+        padding: 24px 21px;
+      }
+      .metrics {
+        gap: 10px;
+      }
+      .metric {
+        padding: 14px;
+      }
+      .spark {
+        width: 25%;
+        right: 8px;
+      }
+      .metric strong {
+        font-size: 25px;
+      }
+      .pad {
+        padding: 18px;
+      }
+      .mid {
+        gap: 12px;
+      }
+      .source {
+        margin: 0;
+      }
+      .source .icon {
+        display: none;
+      }
+      .brand {
+        margin-bottom: 25px;
+      }
+      .row {
+        padding: 14px 16px;
+      }
+    }
+    @media (max-width: 1000px) {
+      aside {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        padding: 12px 18px;
+        overflow: auto;
+        gap: 22px;
+      }
+      .brand {
+        margin: 0;
+        font-size: 21px;
+      }
+      .brand svg {
+        width: 28px;
+      }
+      .page {
+        margin: 0;
+      }
+      .group,
+      .source,
+      .side {
+        display: none;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+      }
+      nav button {
+        padding: 10px;
+        white-space: nowrap;
+        margin: 0;
+        gap: 7px;
+      }
+      .heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .filters {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 790px) {
+      .mid {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .row {
+        grid-template-columns: 1.2fr 1fr 1fr 22px;
+      }
+      .row > *:nth-child(3),
+      .row > *:nth-child(4),
+      .row > *:nth-child(5) {
+        display: none;
+      }
+      .spark {
+        width: 30%;
+      }
+      .replay {
+        grid-template-columns: 1fr;
+      }
+      .player {
+        padding: 13px 20px;
+        gap: 8px;
+      }
+      .phone {
+        height: auto;
+        width: 100%;
+        border: 0;
+        border-radius: 14px;
+        min-height: 92px;
+      }
+      .phone:before,
+      .phone:after,
+      .phone > .icon {
+        display: none;
+      }
+      .phone b {
+        font-size: 17px;
+      }
+      .events {
+        max-height: 35vh;
+      }
+      .perfrow {
+        grid-template-columns: 1fr 65px 65px;
+      }
+      .track {
+        display: none;
+      }
+      .crumb {
+        margin-bottom: 17px;
+      }
+      .page {
+        padding: 19px 14px;
+      }
+      .filters {
+        gap: 6px;
+      }
+      .heading {
+        gap: 14px;
+      }
+      .metric .flex {
+        gap: 6px;
+        font-size: 11px;
+      }
+      .metric strong {
+        font-size: 23px;
+      }
+      .metric small {
+        font-size: 10px;
+      }
+      .metric {
+        padding: 12px;
+      }
+      .spark {
+        bottom: 34px;
+        width: 24%;
+      }
+      .pad {
+        padding: 16px;
+      }
+      .legend {
+        gap: 9px;
+      }
+      .graph {
+        height: 195px;
+      }
+      .panelhead {
+        padding: 16px;
+      }
+      .trace {
+        padding: 10px 12px;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      nav button {
+        font-size: 12px;
+      }
+      aside {
+        gap: 17px;
+        padding: 9px 14px;
+      }
+      .control,
+      select {
+        font-size: 11px;
+        min-height: 36px;
+        padding: 7px;
+      }
+      .crumb > .flex:first-child {
+        display: none;
+      }
+      .crumb {
+        justify-content: flex-end;
+      }
+      .row {
+        gap: 5px;
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+      .mono {
+        font-size: 11px;
+      }
+      .tabs {
+        gap: 14px;
+      }
+      .tag {
+        font-size: 10px;
+      }
+      .footer {
+        line-height: 1.65;
+      }
+    }
+  </style>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path
+            d="M6 31 17 8M15 33 26 10M24 35 35 12"
+            stroke="#aa98ff"
+            stroke-linecap="round"
+            stroke-width="6"
+          />
+          <circle cx="32" cy="10" r="5.5" fill="#ffab79" /></svg
+        >Rastro
+      </div>
+      <div class="source" id="source"></div>
+      <div class="group">Monitoramento</div>
+      <nav></nav>
+      <a
+        class="side"
+        href="https://github.com/giovaniif/rastro"
+        target="_blank"
+        rel="noreferrer"
+        id="github"
+        >Código no GitHub</a
+      >
+    </aside>
+    <div class="page">
+      <div class="bar crumb">
+        <div class="flex" id="trail"></div>
+        <div class="flex" id="mode"></div>
+      </div>
+      <div class="bar heading">
+        <h1></h1>
+        <div class="flex filters">
+          <select id="platform" aria-label="Plataforma">
+            <option value="">Todas as plataformas</option>
+            <option value="ios">iOS</option>
+            <option value="android">Android</option>
+          </select>
+          <select id="version" aria-label="Versão">
+            <option value="">Todas as versões</option>
+          </select>
+          <select id="period" aria-label="Período">
+            <option value="24">Últimas 24 horas</option>
+            <option value="1">Última hora</option>
+            <option value="168">Últimos 7 dias</option>
+          </select>
+          <button
+            id="refresh"
+            class="control"
+            aria-label="Atualizar"
+            title="Atualizar"
+          ></button>
+        </div>
+      </div>
+      <main></main>
+      <div class="footer" id="foot"></div>
+    </div>
+    <dialog id="sheet" aria-label="Replay da sessão"></dialog>
+    <script type="application/json" id="payload">
+      __DATA__
+    </script>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        all = (s) => [...document.querySelectorAll(s)];
+      const glyphs = {
+        grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+        crash: "M13 2 4 14h7l-1 8 10-13h-8z",
+        error: "M12 3 2 20h20L12 3Zm0 6v5m0 3v.1",
+        network: "M2 8h19m-5-5 5 5-5 5M22 16H3m5-5-5 5 5 5",
+        server: "M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1M7 17.5h1",
+        screen: "M6 3Q6 2 8 2H16Q18 2 18 4V20Q18 22 16 22H8Q6 22 6 20ZM11 18h2",
+        startup: "M12 6v6l4 2M21 12a9 9 0 1 1-9-9h1",
+        tap: "M4 3 21 11 13 13 11 21 4 3Z",
+        navigation: "M4 12h16m-6-6 6 6-6 6",
+        splash: "M3 3h18v18H3zM8 12h8M12 8v8",
+        speed: "M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
+        play: "M8 5 19 12 8 19Z",
+        sessions: "M3 4h18v16H3zM9 8l6 4-6 4z",
+        pulse: "M2 12h5l3-9 4 18 3-9h5",
+        check: "M5 12l4 4L19 6M22 12a10 10 0 1 1-10-10",
+        chev: "M9 6l6 6-6 6",
+        external: "M5 19 19 5M6 5h13v13",
+        refresh:
+          "M21 4v6h-6M3 20v-6h6M20 9a8.5 8.5 0 0 0-15-3M4 15a8.5 8.5 0 0 0 15 3",
+        close: "M5 5l14 14M5 19 19 5",
+        pause: "M9 6v12M15 6v12",
+        prev: "M17 5 8 12 17 19M5 5v14",
+        next: "M7 5 16 12 7 19M19 5v14",
+        android: "M4 16a8 8 0 0 1 16 0ZM8 9 5 5m11 4 3-4M9 13h.3M15 13h.3",
+        ios: "M14 5q1-3 4-3-1 3-4 3Zm-2 3c3-2 6-2 8 1-3 2-3 6 0 7-2 6-4 6-6 5l-2-.5L9 21C4 22 0 8 8 7Z",
+      };
+      const icon = (k) =>
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+        (glyphs[k] || glyphs.pulse) +
+        '"/></svg>';
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const { demo, batches } = JSON.parse($("#payload").textContent),
+        now = Date.now();
+      const pt = (n) => n.toLocaleString("pt-BR"),
+        ms = (n) => (n == null ? "—" : pt(Math.round(n)) + " ms"),
+        pct = (n) =>
+          n == null
+            ? "—"
+            : n.toLocaleString("pt-BR", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              }) + "%";
+      const clock = (at, day = false) =>
+        new Date(at).toLocaleTimeString("pt-BR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          ...(day
+            ? { day: "2-digit", month: "2-digit" }
+            : { second: "2-digit" }),
+        });
+      const labels = {
+        startup: "Inicialização",
+        splash: "Splash",
+        screen: "Tela",
+        tap: "Toque",
+        error: "Erro",
+        crash: "Crash",
+        network: "Requisição",
+        server: "Servidor",
+        navigation: "Navegação",
+      };
+      const names = {
+        home: "Início",
+        pitch: "Meu time",
+        market: "Mercado",
+        profile: "Perfil",
+        challenges: "Desafios",
+        table: "Liga",
+        calendar: "Jogos",
+        entrance: "Entrada",
+        create: "Criar liga",
+        identity: "Meu clube",
+        cards: "Cartas",
+        deck: "Baralho",
+        result: "Resultado",
+        player: "Jogador",
+        rules: "Regras",
+      };
+      const screen = (n) => names[n] || n || "Aplicativo";
+      const views = {
+        grid: "Visão geral",
+        error: "Incidentes",
+        sessions: "Sessões",
+        speed: "Desempenho",
+        network: "Rede",
+      };
+      const platform = (p) => (p === "ios" ? "iOS" : "Android");
+      const color = {
+        purple: ["#7355ef", "#eeeaff"],
+        orange: ["#de7631", "#fff1e4"],
+        green: ["#099779", "#e0f7ef"],
+        red: ["#de435a", "#ffe9ed"],
+        blue: ["#4373e7", "#eaf0ff"],
+      };
+      const tone = (k) => "--color:" + color[k][0] + ";--wash:" + color[k][1];
+      const badge = (ic, k) =>
+        '<span class="badge" style="' + tone(k) + '">' + icon(ic) + "</span>";
+      function samples() {
+        let seed = 978,
+          rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+          data = [];
+        for (let i = 0; i < 2300; i++) {
+          const age =
+            i < 6
+              ? i * 0.031 + 0.02
+              : i < 1530
+                ? rand() * 24
+                : 24 + rand() * 143;
+          if (
+            i >= 6 &&
+            age < 24 &&
+            rand() >
+              0.48 + 0.26 * Math.cos(age * 0.81) + 0.19 * Math.sin(age * 1.58)
+          )
+            continue;
+          const start = now - age * 3600000 - 23000,
+            session =
+              Math.floor(rand() * 4294967295)
+                .toString(16)
+                .padStart(8, "0") + "-4c97-4371-af0a-000000000001";
+          const os = i % 3 ? "ios" : "android",
+            v = i % 5 ? "1.8.4" : "1.8.3",
+            events = [];
+          function add(sec, kind, props) {
+            events.push({ kind, at: start + Math.floor(sec * 1000), ...props });
+          }
+          const boot = 365 + rand() * 355 + 120 * Math.sin(age * 0.7);
+          add(0.1, "startup", { durationMs: Math.round(boot) });
+          add(0.5, "splash", { durationMs: Math.round(120 + 210 * rand()) });
+          add(1, "screen", { screen: "home" });
+          add(1.5, "network", {
+            requestId: session + "1",
+            route: "/config",
+            durationMs: Math.round(100 + 90 * rand()),
+            status: 200,
+          });
+          add(4, "tap", { screen: "home", action: "open" });
+          add(4.2, "navigation", {
+            screen: "market",
+            durationMs: Math.round(42 + 98 * rand()),
+          });
+          add(6, "screen", { screen: "market" });
+          add(8.7, "tap", { screen: "market", action: "select" });
+          let route = i % 2 ? "/api/lineup" : "/api/market",
+            failure = i === 0 || i === 2 || rand() < 0.056,
+            bad = i % 5 === 2,
+            status = failure ? (bad ? 400 : 500) : 200;
+          const net = {
+            requestId: session + "2",
+            route,
+            status,
+            durationMs: Math.round((failure ? 625 : 139) + rand() * 225),
+            screen: "market",
+          };
+          add(9, "network", net);
+          if (failure) {
+            add(9.02, "server", { ...net, durationMs: net.durationMs - 28 });
+            add(9.2, "error", {
+              ...net,
+              error: bad ? "ValidationError" : "HTTPError",
+            });
+          }
+          add(12, "navigation", {
+            screen: "pitch",
+            durationMs: Math.round(47 + rand() * 83),
+          });
+          if (i === 0 || i === 3 || rand() < 0.017)
+            add(14, "crash", {
+              error: os === "ios" ? "EXC_BAD_ACCESS" : "IllegalStateException",
+              screen: "pitch",
+              frames: [
+                "LineupStore.apply:127",
+                "TeamView.select:81",
+                "MainLoop.dispatch:44",
+              ],
+            });
+          else add(19, "screen", { screen: i % 2 ? "home" : "profile" });
+          data.push({ session, version: v, platform: os, events });
+        }
+        return data;
+      }
+      const source = demo ? samples() : batches;
+      const groups = new Map();
+      for (const b of source) {
+        const key = [b.session, b.platform, b.version].join(":");
+        if (!groups.has(key)) groups.set(key, { ...b, events: [], key });
+        groups.get(key).events.push(...b.events);
+      }
+      const sessions = [...groups.values()];
+      for (const [i, s] of sessions.entries()) {
+        s.id = i;
+        s.events.sort((a, b) => a.at - b.at);
+        s.start = s.events[0].at;
+        s.end = s.events.at(-1).at;
+        s.events.forEach((e, index) => {
+          e.s = i;
+          e.index = index;
+        });
+      }
+      sessions.sort((a, b) => b.end - a.end);
+      const quantile = (a, q = 0.95) =>
+        a.length
+          ? a.slice().sort((a, b) => a - b)[Math.ceil(a.length * q) - 1]
+          : null;
+      const fault = (e) =>
+        e.kind === "error" || e.kind === "crash" || e.status >= 400;
+      const issueName = (e) =>
+        e.status >= 400
+          ? "HTTP " + e.status + " · " + (e.route || "API")
+          : e.error || labels[e.kind];
+      const dedup = (events) => {
+        let used = new Set();
+        return events.filter((e) => {
+          if (!e.requestId) return true;
+          const k = e.s + ":" + e.requestId;
+          if (used.has(k)) return false;
+          used.add(k);
+          return true;
+        });
+      };
+      let view = "grid",
+        visible = [],
+        events = [],
+        errors = [],
+        requests = [],
+        offset = 0,
+        search = "",
+        active = null,
+        cursor = 0,
+        tab = "all",
+        timer,
+        selection = "";
+      const getSession = (n) => sessions.find((x) => x.id === Number(n));
+      const go = (k) => {
+        view = k;
+        offset = 0;
+        search = "";
+        selection = "";
+        render();
+        window.scrollTo(0, 0);
+      };
+      $("#source").innerHTML =
+        icon("screen") +
+        "<div>" +
+        (demo ? "App de exemplo" : "Mobile") +
+        "<br><small>iOS e Android</small></div>";
+      $("#mode").innerHTML = demo
+        ? '<span class="tag warn"><i class="dot"></i>Demo · dados simulados</span>'
+        : '<span class="tag good"><i class="dot"></i>Dados do aplicativo</span>';
+      $("#github").innerHTML = icon("external") + "Código no GitHub";
+      $("#refresh").innerHTML = icon("refresh");
+      $("#refresh").onclick = () => location.reload();
+      for (const v of [...new Set(sessions.map((s) => s.version))]
+        .sort()
+        .reverse())
+        $("#version").add(new Option("v" + v, v));
+      all("select").forEach(
+        (el) =>
+          (el.onchange = () => {
+            offset = 0;
+            render();
+          }),
+      );
+      const hours = () => Number($("#period").value);
+      function hist(list, n = 40) {
+        const counts = Array.from({ length: n }, () => []),
+          width = (hours() * 3600000) / n;
+        for (const e of list) {
+          const bin = Math.min(
+            n - 1,
+            Math.floor(n - (now - (e.at ?? e.end)) / width),
+          );
+          if (bin >= 0) counts[bin].push(e);
+        }
+        return counts;
+      }
+      function path(
+        values,
+        w,
+        h,
+        padding = 0,
+        top = 0,
+        peak = Math.max(...values, 1),
+      ) {
+        const points = values.map((v, i) => [
+          padding + (i * (w - padding - 3)) / (values.length - 1),
+          top + h * (1 - v / peak),
+        ]);
+        return points.reduce((d, [x, y], i) => {
+          if (!i) return "M" + x + "," + y;
+          let [px, py] = points[i - 1],
+            mx = (x + px) / 2;
+          return (
+            d + " C" + mx + "," + py + " " + mx + "," + y + " " + x + "," + y
+          );
+        }, "");
+      }
+      function metric(title, value, sub, ic, k, values) {
+        const p = path(values, 94, 30, 1, 3),
+          fill = "grad" + k;
+        return (
+          '<div class="panel metric" style="' +
+          tone(k) +
+          '"><div class="flex"><span class="pic">' +
+          icon(ic) +
+          "</span>" +
+          title +
+          "</div><strong>" +
+          value +
+          "</strong><small>" +
+          sub +
+          "</small>" +
+          (values.some((x) => x)
+            ? '<svg class="spark" viewBox="0 0 94 38"><defs><linearGradient x2="0" y2="1" id="' +
+              fill +
+              '"><stop stop-color="var(--color)" stop-opacity=".22"/><stop offset="1" stop-color="var(--color)" stop-opacity="0"/></linearGradient></defs><path d="' +
+              p +
+              ' L91 38H1Z" fill="url(#' +
+              fill +
+              ')"/><path d="' +
+              p +
+              '" stroke="var(--color)" fill="none" stroke-width="2.1" stroke-linecap="round"/></svg>'
+            : "") +
+          "</div>"
+        );
+      }
+      function summary() {
+        const crashes = visible.filter((s) =>
+            s.events.some((e) => e.kind === "crash"),
+          ),
+          starts = events.filter((e) => e.kind === "startup"),
+          slow = events.filter((e) => e.kind === "navigation");
+        const timings = (list) => list.map((x) => x.durationMs || 0);
+        return (
+          '<div class="metrics">' +
+          metric(
+            "Sessões",
+            pt(visible.length),
+            pt(visible.filter((s) => s.platform === "ios").length) +
+              " iOS · " +
+              pt(visible.filter((s) => s.platform === "android").length) +
+              " Android",
+            "sessions",
+            "purple",
+            hist(visible, 14).map((x) => x.length),
+          ) +
+          metric(
+            "Sem crash",
+            pct(
+              visible.length
+                ? 100 - (100 * crashes.length) / visible.length
+                : null,
+            ),
+            pt(crashes.length) + " com crash",
+            "check",
+            "green",
+            hist(visible, 14).map((x) =>
+              x.length
+                ? 100 -
+                  (100 * x.filter((s) => crashes.includes(s)).length) / x.length
+                : 0,
+            ),
+          ) +
+          metric(
+            "Inicialização",
+            ms(quantile(timings(starts))),
+            "p95 · " + pt(starts.length) + " amostras",
+            "startup",
+            "blue",
+            hist(starts, 14).map((x) => quantile(timings(x)) || 0),
+          ) +
+          metric(
+            "Erros HTTP",
+            pt(requests.filter((e) => e.status >= 400).length),
+            "Em " + pt(requests.length) + " requisições",
+            "network",
+            "orange",
+            hist(
+              requests.filter((e) => e.status >= 400),
+              14,
+            ).map((x) => x.length),
+          ) +
+          "</div>"
+        );
+      }
+      function graph() {
+        const n = 36,
+          series = hist(visible, n).map((x) => x.length),
+          issues = hist(errors, n).map((x) => x.length);
+        const el = $(".graph");
+        if (!el) return;
+        const w = el.clientWidth,
+          h = el.clientHeight - 38,
+          peak = Math.max(4, Math.ceil(Math.max(...series, ...issues) / 4) * 4);
+        let svg =
+          '<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#9079fc" stop-opacity=".35"/><stop offset="1" stop-color="#9079fc" stop-opacity=".015"/></linearGradient></defs>';
+        for (let i = 0; i <= 4; i++) {
+          let y = 10 + (i * h) / 4;
+          svg +=
+            '<line x1="32" x2="' +
+            w +
+            '" y1="' +
+            y +
+            '" y2="' +
+            y +
+            '"/><text x="0" y="' +
+            (y + 4) +
+            '">' +
+            (peak - (i * peak) / 4) +
+            "</text>";
+        }
+        const steps = w > 450 ? 6 : 4;
+        for (let i = 0; i <= steps; i++) {
+          let t = new Date(now - ((steps - i) * hours() * 36e5) / steps),
+            label =
+              hours() === 168
+                ? t.toLocaleDateString("pt-BR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                  })
+                : t.toLocaleTimeString("pt-BR", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
+          svg +=
+            '<text x="' +
+            (32 + ((w - 35) * i) / steps) +
+            '" y="' +
+            (h + 34) +
+            '" text-anchor="' +
+            (!i ? "start" : i === steps ? "end" : "middle") +
+            '">' +
+            (i === steps ? "Agora" : label) +
+            "</text>";
+        }
+        const d = path(series, w, h, 32, 10, peak);
+        svg +=
+          '<path d="' +
+          d +
+          " L" +
+          (w - 3) +
+          " " +
+          (10 + h) +
+          'H32Z" fill="url(#area)"/><path d="' +
+          d +
+          '" stroke="#7451ed" stroke-width="2.8" fill="none"/><path d="' +
+          path(issues, w, h, 32, 10, peak) +
+          '" stroke="#f38757" stroke-width="2.2" fill="none"/>';
+        el.innerHTML =
+          '<svg aria-label="Sessões e incidentes por período">' +
+          svg +
+          '<g id="hover"></g></svg><div class="tooltip" hidden></div>';
+        el.onpointermove = (ev) => {
+          const i = Math.max(
+              0,
+              Math.min(
+                n - 1,
+                Math.round(
+                  ((ev.clientX - el.getBoundingClientRect().left - 32) *
+                    (n - 1)) /
+                    (w - 35),
+                ),
+              ),
+            ),
+            x = 32 + ((w - 35) * i) / (n - 1);
+          $("#hover").innerHTML =
+            '<line class="pointer" x1="' +
+            x +
+            '" x2="' +
+            x +
+            '" y1="10" y2="' +
+            (h + 10) +
+            '"/><circle cx="' +
+            x +
+            '" cy="' +
+            (10 + h * (1 - series[i] / peak)) +
+            '" r="5" fill="#7451ed" stroke="white" stroke-width="2"/>';
+          let t = $(".tooltip");
+          t.hidden = false;
+          t.style.left = Math.max(87, Math.min(w - 87, x)) + "px";
+          t.innerHTML =
+            clock(now - ((n - i) * hours() * 36e5) / n, true) +
+            "<br>" +
+            series[i] +
+            " sessões · " +
+            issues[i] +
+            " incidentes";
+        };
+        el.onpointerleave = () => {
+          $("#hover").innerHTML = "";
+          $(".tooltip").hidden = true;
+        };
+      }
+      function empty() {
+        return (
+          '<div class="empty"><b>Nenhum registro neste período</b><br>' +
+          (sessions.length
+            ? "Ajuste os filtros para consultar outras sessões."
+            : "Os eventos aparecem aqui quando alguém ativa os diagnósticos e usa o app.") +
+          "</div>"
+        );
+      }
+      function incidents(limit) {
+        const groups = new Map();
+        for (const e of errors) {
+          const k = issueName(e);
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(e);
+        }
+        const list = [...groups]
+          .sort((a, b) => b[1].length - a[1].length)
+          .slice(0, limit);
+        return (
+          list
+            .map(([name, items]) => {
+              const e = items.sort((a, b) => b.at - a.at)[0],
+                s = getSession(e.s);
+              return (
+                '<button class="issue flex" data-session="' +
+                s.id +
+                '" data-event="' +
+                e.index +
+                '">' +
+                badge(
+                  e.kind === "crash" ? "crash" : e.status ? "network" : "error",
+                  e.kind === "crash"
+                    ? "red"
+                    : e.status >= 500
+                      ? "orange"
+                      : "purple",
+                ) +
+                '<div class="grow"><b class="ellipsis">' +
+                esc(name) +
+                "</b><small>" +
+                esc(screen(e.screen)) +
+                " · " +
+                platform(s.platform) +
+                " · " +
+                clock(e.at) +
+                '</small></div><span class="tag">' +
+                pt(items.length) +
+                "</span>" +
+                icon("chev") +
+                "</button>"
+              );
+            })
+            .join("") || empty()
+        );
+      }
+      const status = (s) =>
+        s.events.some((e) => e.kind === "crash")
+          ? '<span class="tag bad"><i class="dot"></i>Crash</span>'
+          : s.events.some(fault)
+            ? '<span class="tag warn"><i class="dot"></i>Erro</span>'
+            : '<span class="tag good"><i class="dot"></i>Normal</span>';
+      function rows(count) {
+        const list = visible.filter(
+          (s) =>
+            !search ||
+            [
+              s.session,
+              s.version,
+              platform(s.platform),
+              ...s.events.flatMap((e) => [
+                e.route,
+                e.screen,
+                screen(e.screen),
+                e.error,
+                e.requestId,
+                e.status,
+              ]),
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(search),
+        );
+        if (!list.length) return empty();
+        const head =
+          '<div class="row columns">' +
+          ["Sessão", "Plataforma", "Versão", "Horário", "Duração", "Estado", ""]
+            .map((k) => "<span>" + k + "</span>")
+            .join("") +
+          "</div>";
+        return (
+          head +
+          list
+            .slice(offset, offset + count)
+            .map(
+              (s) =>
+                '<button class="row" data-session="' +
+                s.id +
+                '"><span class="flex mono">' +
+                icon("play") +
+                esc(s.session.slice(0, 8)) +
+                '</span><span class="flex">' +
+                icon(s.platform) +
+                platform(s.platform) +
+                "</span><span>v" +
+                esc(s.version) +
+                "</span><span>" +
+                clock(s.start, hours() > 24) +
+                "</span><span>" +
+                pt(Math.round((s.end - s.start) / 1000)) +
+                " s</span>" +
+                status(s) +
+                icon("chev") +
+                "</button>",
+            )
+            .join("") +
+          (view === "sessions"
+            ? '<div class="bar pager"><small>' +
+              (offset + 1) +
+              "–" +
+              Math.min(offset + count, list.length) +
+              " de " +
+              pt(list.length) +
+              '</small><div><button data-page="-1" ' +
+              (!offset ? "disabled" : "") +
+              '>Anterior</button><button data-page="1" ' +
+              (offset + count >= list.length ? "disabled" : "") +
+              ">Próxima</button></div></div>"
+            : "")
+        );
+      }
+      function performanceTable() {
+        const list =
+            view === "network"
+              ? requests
+              : events.filter((e) =>
+                  ["startup", "splash", "navigation"].includes(e.kind),
+                ),
+          groups = new Map();
+        for (const e of list) {
+          let key =
+            view === "network"
+              ? e.route || "API"
+              : labels[e.kind] +
+                (e.kind === "navigation" ? " · " + screen(e.screen) : "");
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(e);
+        }
+        const data = [...groups]
+          .map(([key, items]) => ({
+            key,
+            items,
+            slow: quantile(items.map((e) => e.durationMs || 0)),
+          }))
+          .sort((a, b) => b.slow - a.slow);
+        if (!data.length) return empty();
+        return (
+          '<div class="perf"><div class="perfrow muted"><span>' +
+          (view === "network" ? "Rota" : "Etapa") +
+          '</span><span class="track"></span><span>p95</span><span>Eventos</span></div>' +
+          data
+            .map(({ key, items, slow }) => {
+              const e = items.reduce((a, b) =>
+                (a.durationMs || 0) > (b.durationMs || 0) ? a : b,
+              );
+              return (
+                '<button class="perfrow" style="width:100%;text-align:left" data-session="' +
+                e.s +
+                '" data-event="' +
+                e.index +
+                '"><span class="stack">' +
+                esc(key) +
+                "<br><small>" +
+                pt(items.filter(fault).length) +
+                ' falhas</small></span><div class="track"><i style="width:' +
+                (100 * slow) / Math.max(1, data[0].slow) +
+                '%"></i></div><b>' +
+                ms(slow) +
+                "</b><span>" +
+                pt(items.length) +
+                "</span></button>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+      function render() {
+        const cutoff = now - hours() * 36e5,
+          p = $("#platform").value,
+          v = $("#version").value;
+        visible = sessions.filter(
+          (s) =>
+            s.end >= cutoff &&
+            (!p || s.platform === p) &&
+            (!v || s.version === v),
+        );
+        events = visible.flatMap((s) => s.events.filter((e) => e.at >= cutoff));
+        errors = dedup(events.filter(fault));
+        requests = dedup(
+          events.filter(
+            (e) => e.kind === "network" || e.kind === "server" || e.status,
+          ),
+        );
+        $("nav").innerHTML = Object.entries(views)
+          .map(
+            ([k, title]) =>
+              '<button data-view="' +
+              k +
+              '" class="' +
+              (view === k ? "active" : "") +
+              '">' +
+              icon(k) +
+              title +
+              "</button>",
+          )
+          .join("");
+        $("h1").textContent = views[view];
+        $("#trail").innerHTML =
+          icon("screen") +
+          " Monitoramento " +
+          icon("chev") +
+          "<strong>" +
+          views[view] +
+          "</strong>";
+        $("#foot").textContent =
+          (demo
+            ? "Dados simulados para explorar a interface. "
+            : "Exibindo até 6.000 lotes dos últimos 7 dias. ") +
+          "Horários locais · Atualizado às " +
+          clock(now);
+        const recent =
+          '<section class="panel"><div class="bar panelhead"><h2>Sessões recentes</h2><button data-view="sessions" class="link">Ver todas ' +
+          icon("chev") +
+          '</button></div><div class="rows">' +
+          rows(6) +
+          "</div></section>";
+        const overview =
+          '<div class="mid"><section class="panel pad"><div class="bar"><h2>Atividade</h2><div class="legend"><span><i class="dot" style="color:#7656ed"></i>Sessões</span><span><i class="dot" style="color:#f38757"></i>Incidentes</span></div></div><div class="graph"></div></section><section class="panel pad"><div class="bar"><h2>Principais incidentes</h2><button class="link" data-view="error">Ver todos ' +
+          icon("chev") +
+          "</button></div>" +
+          incidents(4) +
+          "</section></div>";
+        $("main").innerHTML =
+          view === "sessions"
+            ? '<input type="search" class="search" placeholder="Buscar sessão, rota, tela ou requisição…" aria-label="Buscar sessão"><section class="panel rows">' +
+              rows(15) +
+              "</section>"
+            : summary() +
+              (view === "grid"
+                ? overview + recent
+                : view === "error"
+                  ? '<section class="panel pad list"><h2>Falhas agrupadas · ' +
+                    pt(errors.length) +
+                    ' eventos</h2><p class="muted">Abra um grupo para investigar a ocorrência mais recente.</p>' +
+                    incidents() +
+                    "</section>"
+                  : '<section class="panel pad list"><h2>' +
+                    (view === "network"
+                      ? "Latência por rota"
+                      : "Tempo por etapa") +
+                    '</h2><p class="muted">Selecione uma linha para abrir a sessão mais lenta.</p>' +
+                    performanceTable() +
+                    "</section>");
+        if ($(".search"))
+          $(".search").oninput = (e) => {
+            search = e.target.value.trim().toLowerCase();
+            offset = 0;
+            $(".rows").innerHTML = rows(15);
+          };
+        graph();
+      }
+      const sheet = $("#sheet");
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        if ($("#play")) $("#play").innerHTML = icon("play");
+      }
+      sheet.onclose = stop;
+      function inspect(s, i) {
+        stop();
+        active = s;
+        cursor = i ?? s.events.findIndex(fault);
+        if (cursor < 0) cursor = 0;
+        tab = "all";
+        sheet.innerHTML =
+          '<div class="bar panelhead detail"><div class="sheettitle"><h2>Sessão ' +
+          esc(s.session.slice(0, 8)) +
+          "</h2><small>" +
+          platform(s.platform) +
+          " · v" +
+          esc(s.version) +
+          " · " +
+          clock(s.start, true) +
+          '</small></div><button class="close" aria-label="Fechar">' +
+          icon("close") +
+          '</button></div><div class="replay"><section class="player"><small>REPLAY POR EVENTOS</small><div class="phone"></div><input aria-label="Evento da sessão" type="range" id="range" min="0" max="' +
+          (s.events.length - 1) +
+          '"><div class="bar"><small id="position"></small><div class="flex"><button aria-label="Anterior" id="prev">' +
+          icon("prev") +
+          '</button><button aria-label="Reproduzir ou pausar" id="play">' +
+          icon("play") +
+          '</button><button aria-label="Próximo" id="next">' +
+          icon("next") +
+          '</button></div></div></section><section class="trace"><div class="tabs"></div><div class="events"></div><div id="stack"></div></section></div>';
+        $(".close").onclick = () => sheet.close();
+        $("#range").oninput = (e) => {
+          stop();
+          cursor = +e.target.value;
+          paint();
+        };
+        $("#prev").onclick = () => {
+          stop();
+          cursor = Math.max(0, cursor - 1);
+          paint();
+        };
+        $("#next").onclick = () => {
+          stop();
+          cursor = Math.min(s.events.length - 1, cursor + 1);
+          paint();
+        };
+        $("#play").onclick = () => {
+          if (timer) {
+            stop();
+            return;
+          }
+          if (cursor === s.events.length - 1) cursor = 0;
+          tab = "all";
+          paint();
+          $("#play").innerHTML = icon("pause");
+          timer = setInterval(() => {
+            if (cursor === s.events.length - 1) return stop();
+            cursor++;
+            paint();
+          }, 850);
+        };
+        sheet.showModal();
+        paint();
+      }
+      function paint() {
+        const s = active,
+          e = s.events[cursor];
+        const title = (e) =>
+          labels[e.kind] +
+          " · " +
+          (e.route || e.error || e.action || screen(e.screen));
+        $(".phone").innerHTML =
+          icon(e.kind) +
+          "<small>" +
+          labels[e.kind] +
+          "</small><b>" +
+          esc(
+            screen(
+              e.screen ||
+                s.events
+                  .slice(0, cursor + 1)
+                  .reverse()
+                  .find((q) => q.screen)?.screen,
+            ),
+          ) +
+          '</b><span class="tag ' +
+          (fault(e) ? "bad" : "") +
+          '">' +
+          esc(e.error || e.route || e.action || labels[e.kind]) +
+          "</span><small>" +
+          [
+            e.status ? "HTTP " + e.status : "",
+            e.durationMs ? ms(e.durationMs) : "",
+          ]
+            .filter(Boolean)
+            .join(" · ") +
+          "</small>";
+        $("#position").textContent = cursor + 1 + " / " + s.events.length;
+        $("#range").value = cursor;
+        $(".tabs").innerHTML = Object.entries({
+          all: "Linha do tempo",
+          network: "Rede",
+          failure: "Falhas",
+        })
+          .map(
+            ([k, title]) =>
+              '<button class="' +
+              (tab === k ? "active" : "") +
+              '" data-tab="' +
+              k +
+              '">' +
+              title +
+              "</button>",
+          )
+          .join("");
+        const ev = s.events.filter(
+          (q) =>
+            tab === "all" ||
+            (tab === "network"
+              ? ["network", "server"].includes(q.kind)
+              : fault(q)),
+        );
+        $(".events").innerHTML =
+          ev
+            .map(
+              (q) =>
+                '<button class="event ' +
+                (cursor === q.index ? "active" : "") +
+                '" data-index="' +
+                q.index +
+                '"><code>+' +
+                ((q.at - s.start) / 1000).toFixed(2) +
+                "s</code>" +
+                badge(
+                  q.kind,
+                  fault(q) ? "red" : q.kind === "network" ? "green" : "purple",
+                ) +
+                '<span class="grow ellipsis">' +
+                esc(title(q)) +
+                "</span><small>" +
+                (q.status || "") +
+                " " +
+                (q.durationMs ? ms(q.durationMs) : "") +
+                "</small></button>",
+            )
+            .join("") || '<p class="empty">Nenhum evento nesta aba.</p>';
+        const chosen = $(".event.active");
+        if (chosen) chosen.scrollIntoView({ block: "nearest" });
+        const linked = s.events.filter(
+          (q) => e.requestId && q.requestId === e.requestId,
+        );
+        const last = s.events
+          .slice(0, cursor)
+          .reverse()
+          .find((q) => q.kind === "network");
+        const trace = [
+          e.error ? "<b>" + esc(e.error) + "</b>" : "",
+          ...(e.frames || []).map(esc),
+          e.requestId ? "ID " + esc(e.requestId) : "",
+          ...linked
+            .filter((q) => q !== e)
+            .map(
+              (q) =>
+                '<button class="link" data-index="' +
+                q.index +
+                '">' +
+                esc(title(q)) +
+                " " +
+                (q.status || "") +
+                " ↗</button>",
+            ),
+          !e.requestId && last
+            ? '<button class="link" data-index="' +
+              last.index +
+              '">Requisição anterior · ' +
+              esc(last.route) +
+              " ↗</button>"
+            : "",
+        ].filter(Boolean);
+        $("#stack").innerHTML = trace.length
+          ? '<div class="frames">' + trace.join("<br>") + "</div>"
+          : "";
+      }
+      document.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button");
+        if (!b) return;
+        const d = b.dataset;
+        if (d.view) go(d.view);
+        if (d.session != null)
+          inspect(getSession(d.session), d.event == null ? null : +d.event);
+        if (d.index != null) {
+          stop();
+          cursor = +d.index;
+          tab = "all";
+          paint();
+        }
+        if (d.tab) {
+          tab = d.tab;
+          paint();
+        }
+        if (d.page) {
+          offset = Math.max(0, offset + 15 * Number(d.page));
+          $(".rows").innerHTML = rows(15);
+        }
+      });
+      window.addEventListener("resize", graph);
+      render();
+    </script>
+  </body>
+</html>

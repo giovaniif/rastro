@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./configure.sh}
+      POSTGRES_DB: rastro
+      RASTRO_DB_PASSWORD: ${RASTRO_DB_PASSWORD:?Run ./configure.sh}
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --data-checksums"
+    volumes:
+      - data:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d rastro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  rastro:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "host=/var/run/postgresql dbname=rastro user=rastro_app password=${RASTRO_DB_PASSWORD}"
+      RASTRO_LISTEN: "0.0.0.0:8080"
+      RASTRO_READ_TOKEN: ${RASTRO_READ_TOKEN:?Run ./configure.sh}
+      RASTRO_WRITE_TOKEN: ${RASTRO_WRITE_TOKEN:?Run ./configure.sh}
+      RASTRO_DATA_KEY: ${RASTRO_DATA_KEY:?Run ./configure.sh}
+    volumes:
+      - socket:/var/run/postgresql:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8080:8080"]
+volumes:
+  data:
+  socket:
