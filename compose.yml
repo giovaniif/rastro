@@ -28,6 +28,7 @@ services:
       RASTRO_LISTEN: "0.0.0.0:8080"
       RASTRO_READ_TOKEN: ${RASTRO_READ_TOKEN:?Run ./configure.sh}
       RASTRO_WRITE_TOKEN: ${RASTRO_WRITE_TOKEN:?Run ./configure.sh}
+      RASTRO_ADMIN_TOKEN: ${RASTRO_ADMIN_TOKEN:-}
       RASTRO_DATA_KEY: ${RASTRO_DATA_KEY:?Run ./configure.sh}
     volumes:
       - socket:/var/run/postgresql:ro

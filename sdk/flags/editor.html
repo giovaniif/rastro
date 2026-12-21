@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Feature flags · Rastro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6fb;
+      color: #1c2034;
+      font:
+        14px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      --line: #e3e5f0;
+      --violet: #6948d9;
+      --muted: #686e86;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+    }
+    button,
+    a {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    button:hover:not(:disabled) {
+      background: #f1edff;
+      color: var(--violet);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button.solid {
+      color: white;
+      background: var(--violet);
+      border-color: transparent;
+    }
+    button.solid:hover:not(:disabled) {
+      background: #5135bf;
+      color: white;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.3px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    small,
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sub {
+      margin-top: 5px;
+    }
+    header {
+      background: #19192e;
+      color: #fff;
+    }
+    .bar,
+    .flex,
+    .spread {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar,
+    .wrap {
+      max-width: 1450px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    .bar {
+      height: 72px;
+      gap: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .bar a {
+      color: #d4d2e9;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .bar a:hover {
+      color: #fff;
+    }
+    .bar .tag {
+      margin-left: auto;
+      background: #353050;
+      color: #dfd6ff;
+    }
+    .bar .demo {
+      background: #4c3330;
+      color: #ffc395;
+    }
+    .spread {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .hero {
+      margin: 34px 0 24px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(202px, 0.87fr) minmax(420px, 2fr) minmax(
+          270px,
+          1.15fr
+        );
+      align-items: start;
+      gap: 18px;
+      padding-bottom: 60px;
+    }
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px #20204404;
+      min-width: 0;
+    }
+    .pad {
+      padding: 21px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #edf0f6;
+      color: #74788d;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .on {
+      background: #ddf8ee;
+      color: #087964;
+    }
+    .dot {
+      height: 7px;
+      width: 7px;
+      background: currentColor;
+      border-radius: 50%;
+      flex: none;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #dcdfea;
+      border-radius: 9px;
+      background: white;
+      padding: 10px 11px;
+      outline: none;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid #e0d7ff;
+      border-color: #9077ed;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 12px;
+      margin: 15px 0 6px;
+    }
+    input:disabled {
+      background: #f6f7fa;
+      color: #595e74;
+    }
+    code,
+    textarea,
+    .mono {
+      font:
+        12px/1.55 ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 134px;
+    }
+    #search {
+      margin: 14px 0 7px;
+    }
+    #list {
+      display: grid;
+      gap: 3px;
+      padding: 0 10px 12px;
+      max-height: 62vh;
+      overflow: auto;
+    }
+    #list button {
+      display: grid;
+      gap: 6px;
+      text-align: left;
+      border-color: transparent;
+      padding: 12px;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+    #list .selected {
+      background: #f0edff;
+      color: #5f3ccc;
+      border-color: #dfd7ff;
+    }
+    #list small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .green {
+      color: #0d9879;
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .count {
+      border-radius: 7px;
+      background: #edeafc;
+      color: var(--violet);
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+    .switch {
+      width: 43px;
+      height: 24px;
+      border: 0;
+      padding: 3px;
+      border-radius: 20px;
+      background: #c5c9d6;
+    }
+    .switch[aria-checked="true"],
+    .switch[aria-checked="true"]:hover:not(:disabled) {
+      background: var(--violet);
+    }
+    .switch[aria-checked="false"]:hover:not(:disabled) {
+      background: #aaaec4;
+    }
+    .switch:before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 2px 3px #17172b26;
+      transition: transform 0.18s;
+    }
+    .switch[aria-checked="true"]:before {
+      transform: translateX(19px);
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 21px 0;
+    }
+    .rules {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .rule {
+      padding: 15px;
+      border: 1px solid var(--line);
+      background: #fafaff;
+      border-radius: 14px;
+      min-width: 0;
+    }
+    .ordinal {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      background: #e9e4ff;
+      color: var(--violet);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .rule button,
+    .link {
+      border: 0;
+      background: none;
+      color: var(--violet);
+      font-size: 12px;
+      padding: 5px 7px;
+    }
+    .rule .danger,
+    .danger {
+      color: #bc3b54;
+    }
+    .rule .tiny {
+      padding: 3px 6px;
+      font-size: 15px;
+    }
+    .rule .predicate {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 24px;
+      gap: 6px;
+      margin: 8px 0;
+      align-items: center;
+    }
+    .predicate input,
+    .predicate select {
+      font-size: 12px;
+      padding: 9px 6px;
+    }
+    .rule .add {
+      margin-top: 6px;
+      padding-left: 0;
+    }
+    .range {
+      display: grid;
+      grid-template-columns: 1fr 64px 12px;
+      gap: 8px;
+      align-items: center;
+    }
+    .range input[type="range"] {
+      padding: 0;
+      accent-color: var(--violet);
+      cursor: pointer;
+    }
+    .range input[type="number"] {
+      padding: 6px;
+      text-align: center;
+    }
+    .wide {
+      width: 100%;
+      border: 1px dashed #b6a5fa;
+      color: #6245cc;
+      background: #f8f6ff;
+    }
+    .foot {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+    .result {
+      background: #1d1c33;
+      color: white;
+      border-radius: 13px;
+      margin: 18px 0;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+    .result strong {
+      font-size: 22px;
+      letter-spacing: -0.65px;
+    }
+    .result p {
+      font-size: 12px;
+      color: #c6c5de;
+      margin-top: 5px;
+    }
+    .result .yes {
+      color: #63e5ba;
+    }
+    .result .no {
+      color: #ffba8e;
+    }
+    .meter {
+      height: 7px;
+      background: #42415a;
+      border-radius: 8px;
+      position: relative;
+      margin: 17px 0 8px;
+    }
+    .meter div {
+      height: 100%;
+      border-radius: 8px;
+      background: #9e82ff;
+    }
+    .meter i {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 3px;
+      background: white;
+      border-radius: 2px;
+    }
+    .result .spread {
+      font-size: 11px;
+      color: #d1cee9;
+    }
+    #notice {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #notice:not(:empty) {
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: #e1f8f1;
+      color: #11614f;
+      margin-bottom: 14px;
+    }
+    #notice.problem {
+      background: #ffebef;
+      color: #a12d48;
+    }
+    .empty {
+      text-align: center;
+      padding: 43px 24px;
+    }
+    .empty p {
+      margin: 10px 0 18px;
+      color: var(--muted);
+    }
+    #tester {
+      position: sticky;
+      top: 18px;
+    }
+    .help {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .example {
+      border: 0;
+      color: #6541d2;
+      text-align: left;
+      font-size: 12px;
+      padding: 5px 0;
+    }
+    .pending {
+      font-size: 11px;
+      font-weight: 700;
+      color: #99510c;
+    }
+    button svg,
+    .bar svg {
+      flex: none;
+    }
+    @media (max-width: 1090px) {
+      main {
+        grid-template-columns: 1fr 320px;
+      }
+      #library {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: 215px 1fr;
+        align-items: center;
+      }
+      #list {
+        display: flex;
+        overflow: auto;
+        padding: 10px;
+      }
+      #list button {
+        min-width: 175px;
+        width: auto;
+      }
+      .pad {
+        padding: 17px;
+      }
+    }
+    @media (max-width: 795px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero {
+        margin: 20px 0 16px;
+      }
+      .hero > div:first-child {
+        width: 100%;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      #library {
+        display: block;
+      }
+      #library .pad {
+        padding-bottom: 0;
+      }
+      #tester {
+        position: static;
+      }
+      .bar {
+        height: 62px;
+        gap: 12px;
+      }
+      .brand {
+        font-size: 18px;
+      }
+      .bar a {
+        font-size: 11px;
+      }
+      .bar .tag {
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+      .rule .predicate {
+        grid-template-columns: 1fr 1fr 24px;
+      }
+      .predicate input:first-child {
+        grid-column: 1/3;
+      }
+      .predicate button {
+        grid-area: 1/3;
+      }
+      .rule {
+        padding: 12px;
+      }
+      .foot .flex {
+        flex-wrap: wrap;
+      }
+      .pad {
+        padding: 15px;
+      }
+      input,
+      textarea,
+      select {
+        font-size: 16px;
+      }
+      .hero .flex {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .rule .spread {
+        gap: 6px;
+      }
+    }
+  </style>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 38 38" width="32">
+          <path
+            d="M4 28 15 7M15 31 26 10M26 31l7-14"
+            stroke="#ab98ff"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <circle cx="30" cy="8" r="5" fill="#ffad76" /></svg
+        >Rastro
+      </div>
+      <a id="back">← Diagnósticos</a><span id="mode" class="tag"></span>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="hero spread">
+      <div>
+        <h1>Feature flags</h1>
+        <p class="sub">
+          Defina quem recebe cada funcionalidade e aumente o acesso aos poucos.
+        </p>
+      </div>
+      <div class="flex">
+        <button id="undo">Desfazer publicação</button
+        ><button class="solid" id="new">＋ Nova flag</button>
+      </div>
+    </div>
+    <div id="notice" role="status"></div>
+    <main>
+      <section class="panel" id="library">
+        <div class="pad">
+          <div class="spread">
+            <h2>Funcionalidades</h2>
+            <span id="count" class="count"></span>
+          </div>
+          <input
+            type="search"
+            id="search"
+            placeholder="Buscar por chave…"
+            aria-label="Buscar por chave"
+          />
+        </div>
+        <div id="list"></div>
+      </section>
+      <section class="panel pad" id="edit"></section>
+      <section class="panel pad" id="tester">
+        <div class="spread">
+          <h2>Simular acesso</h2>
+          <span class="tag">Prévia</span>
+        </div>
+        <div class="sub">Teste as regras antes de publicar.</div>
+        <div class="result" id="result" aria-live="polite">
+          Selecione uma flag.
+        </div>
+        <label for="who">ID fictício do usuário</label
+        ><input id="who" maxlength="120" />
+        <label for="groups">Grupos do usuário</label
+        ><input id="groups" placeholder="beta, visitantes" />
+        <p class="sub">Separe os grupos por vírgula.</p>
+        <label for="properties">Propriedades do usuário · JSON</label
+        ><textarea spellcheck="false" id="properties"></textarea>
+        <p class="help">
+          Use dados fictícios. A simulação não salva esse perfil.
+        </p>
+        <div id="hint"></div>
+      </section>
+    </main>
+  </div>
+  <datalist id="groupNames"></datalist
+  ><datalist id="propNames"></datalist>
+  <script type="application/json" id="settings">
+    __SETTINGS__
+  </script>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      { demo, hints } = JSON.parse($("#settings").textContent);
+    const esc = (x) =>
+      String(x ?? "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    const path = location.pathname.replace(/\/$/, "");
+    $("#back").href = path.slice(0, -6) || "/";
+    const example = hints.example || {
+      key: "novo-painel",
+      description: "Novo painel de desempenho",
+      enabled: true,
+      rules: [
+        { group: "beta", percent: 100 },
+        {
+          group: "assinantes",
+          conditions: [{ property: "plano", op: "eq", value: "pro" }],
+          percent: 35,
+        },
+      ],
+    };
+    const sample = hints.sample || {
+      id: "usuario-42",
+      groups: ["assinantes"],
+      properties: { plano: "pro", pontos: 125, ativo: true },
+    };
+    const initial = demo
+      ? [
+          example,
+          {
+            key: "busca-rapida",
+            description: "Busca instantânea",
+            enabled: true,
+            rules: [{ percent: 65 }],
+          },
+          { key: "alertas-v2", enabled: false, rules: [{ percent: 0 }] },
+        ]
+      : [];
+    let config = { revision: 0, flags: initial },
+      historyStack = [],
+      draft = null,
+      selected = null,
+      dirty = false,
+      busy = false,
+      timer,
+      ticket = 0;
+    const ops = {
+      eq: "igual a",
+      neq: "diferente de",
+      gte: "≥",
+      gt: ">",
+      lte: "≤",
+      lt: "<",
+      prefix: "começa com",
+      contains: "contém",
+      exists: "existe",
+    };
+    const defaultRule = () => ({ group: "", conditions: [], percent: 0 });
+    const api = async (action, payload) => {
+      const opts = payload
+        ? {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Rastro-Flags": "1",
+            },
+            body: JSON.stringify(payload),
+          }
+        : {};
+      const res = await fetch(path + "/" + action, {
+        ...opts,
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!res.ok)
+        throw Error(
+          {
+            409: "Outra pessoa publicou alterações. Recarregue a página antes de editar.",
+            422: "Verifique a chave, as propriedades e a ordem das regras.",
+            401: "Entre novamente para gerenciar as flags.",
+            403: "Você precisa de acesso de administrador.",
+            413: "Configuração muito grande.",
+          }[res.status] || "Rastro indisponível. Tente novamente.",
+        );
+      return res.json();
+    };
+    function notice(s = "", bad = false) {
+      $("#notice").textContent = s;
+      $("#notice").className = bad ? "problem" : "";
+    }
+    function options(id, values) {
+      $(id).innerHTML = values
+        .map((n) => '<option value="' + esc(n) + '"></option>')
+        .join("");
+    }
+    const gs = hints.groups || ["beta", "assinantes", "visitantes"],
+      ps = hints.properties || Object.keys(sample.properties);
+    options("#groupNames", gs);
+    options("#propNames", ps);
+    $("#hint").innerHTML =
+      '<hr><h3>Contexto do app</h3><p class="help">Grupos sugeridos · ' +
+      gs.map(esc).join(", ") +
+      '</p><p class="help">Propriedades · ' +
+      ps.map(esc).join(", ") +
+      "</p>";
+    $("#who").value = sample.id;
+    $("#groups").value = sample.groups.join(", ");
+    $("#properties").value = JSON.stringify(sample.properties, null, 2);
+    function list() {
+      $("#count").textContent = config.flags.length;
+      $("#mode").textContent = demo
+        ? "Demo · local"
+        : "Versão " + config.revision;
+      $("#mode").className = demo ? "tag demo" : "tag";
+      $("#undo").disabled =
+        busy || (demo ? !historyStack.length : !config.revision);
+      $("#new").disabled = busy;
+      const q = $("#search").value.trim().toLowerCase();
+      $("#list").innerHTML =
+        config.flags
+          .filter((f) => f.key.toLowerCase().includes(q))
+          .map(
+            (f) =>
+              '<button class="' +
+              (selected === f.key ? "selected" : "") +
+              '" data-select="' +
+              esc(f.key) +
+              '"><span class="name">' +
+              esc(f.key) +
+              '</span><small><i class="dot ' +
+              (f.enabled ? "green" : "") +
+              '"></i>' +
+              (f.enabled ? "Ativa" : "Desligada") +
+              " · " +
+              f.rules.length +
+              (f.rules.length === 1 ? " regra" : " regras") +
+              "</small></button>",
+          )
+          .join("") ||
+        '<p class="pad muted">' +
+          (q ? "Nenhum resultado." : "Nenhuma flag publicada.") +
+          "</p>";
+    }
+    function show(f, isNew = false) {
+      draft = f ? structuredClone(f) : null;
+      selected = isNew ? null : f?.key;
+      dirty = isNew;
+      list();
+      render();
+      preview();
+    }
+    function abandon() {
+      return (
+        !busy && (!dirty || confirm("Descartar as alterações sem publicar?"))
+      );
+    }
+    function rule(r, i) {
+      const conditions = (r.conditions || [])
+        .map(
+          (p, j) =>
+            '<div class="predicate" data-j="' +
+            j +
+            '"><input aria-label="Propriedade" list="propNames" data-k="property" placeholder="Propriedade" maxlength="64" value="' +
+            esc(p.property) +
+            '"><select aria-label="Operador" data-k="op">' +
+            Object.entries(ops)
+              .map(
+                ([k, v]) =>
+                  '<option value="' +
+                  k +
+                  '" ' +
+                  (k === p.op ? "selected" : "") +
+                  ">" +
+                  esc(v) +
+                  "</option>",
+              )
+              .join("") +
+            '</select><input data-k="value" aria-label="Valor" maxlength="165" placeholder="Valor" ' +
+            (p.op === "exists" ? "disabled" : "") +
+            ' value="' +
+            esc(
+              typeof p.value === "string" &&
+                /^(true|false|-?[0-9.]+)$/.test(p.value)
+                ? JSON.stringify(p.value)
+                : p.value,
+            ) +
+            '"><button class="tiny danger" data-do="removeProp" aria-label="Excluir condição">×</button></div>',
+        )
+        .join("");
+      return (
+        '<article class="rule" data-i="' +
+        i +
+        '"><div class="spread"><div class="flex"><span class="ordinal">' +
+        (i + 1) +
+        "</span><h3>Regra " +
+        (i + 1) +
+        '</h3></div><div><button class="tiny" data-do="up" aria-label="Subir regra" ' +
+        (!i ? "disabled" : "") +
+        '>↑</button><button class="tiny" data-do="down" aria-label="Descer regra" ' +
+        (i === draft.rules.length - 1 ? "disabled" : "") +
+        '>↓</button><button class="danger" data-do="remove" ' +
+        (draft.rules.length === 1 ? "disabled" : "") +
+        ">Excluir</button></div></div>" +
+        '<label for="g' +
+        i +
+        '">Grupo</label><input id="g' +
+        i +
+        '" data-k="group" list="groupNames" maxlength="64" value="' +
+        esc(r.group) +
+        '" placeholder="Todos os grupos">' +
+        conditions +
+        '<button class="add" data-do="addProp">＋ Condição por propriedade</button><label for="p' +
+        i +
+        '">Percentual do grupo elegível</label><div class="range"><input aria-label="Rollout" type="range" data-k="percent" min="0" max="100" value="' +
+        r.percent +
+        '"><input id="p' +
+        i +
+        '" data-k="percent" type="number" min="0" max="100" value="' +
+        r.percent +
+        '"><b>%</b></div></article>'
+      );
+    }
+    function render() {
+      if (!draft) {
+        $("#edit").innerHTML =
+          '<div class="empty"><h2>Crie sua primeira flag</h2><p>Comece com um grupo pequeno e teste quem terá acesso.</p><button class="solid" data-do="example">Usar exemplo</button></div>';
+        return;
+      }
+      $("#edit").innerHTML =
+        '<div class="spread"><div><h2>' +
+        (selected ? "Editar flag" : "Nova flag") +
+        '</h2><span id="pending" class="pending">' +
+        (dirty ? "Rascunho" : "") +
+        '</span></div><div class="flex"><small>' +
+        (draft.enabled ? "Ativa" : "Desligada") +
+        '</small><button role="switch" aria-label="Ativar flag" aria-checked="' +
+        draft.enabled +
+        '" class="switch" data-do="toggle"></button></div></div>' +
+        '<label for="key">Chave no código</label><input id="key" class="mono" maxlength="64" placeholder="minha-feature" ' +
+        (selected ? "disabled" : "") +
+        ' value="' +
+        esc(draft.key) +
+        '"><label for="description">Descrição</label><input id="description" maxlength="155" value="' +
+        esc(draft.description) +
+        '" placeholder="O que esta flag libera?"><hr>' +
+        '<h2>Público e rollout</h2><p class="sub">A primeira regra compatível decide. Todas as condições de uma regra precisam ser verdadeiras. Quem não se encaixa fica de fora.</p><div class="rules">' +
+        draft.rules.map(rule).join("") +
+        '</div><button class="wide" data-do="add">＋ Adicionar regra</button><p class="help">Valores aceitos incluem texto, números e true ou false. Use aspas para tratar um número como texto.</p>' +
+        '<div class="spread foot">' +
+        (selected
+          ? '<button class="danger link" data-do="delete">Excluir flag</button>'
+          : "<span></span>") +
+        '<div class="flex"><button data-do="cancel">Cancelar</button><button class="solid" id="save" data-do="save" ' +
+        (!dirty ? "disabled" : "") +
+        ">" +
+        (demo ? "Aplicar na demo" : "Publicar") +
+        "</button></div></div>";
+    }
+    function change(rebuild = false) {
+      dirty = true;
+      notice();
+      if (rebuild) render();
+      $("#pending").textContent = "Alterações não publicadas";
+      $("#save").disabled = false;
+      preview();
+    }
+    function preview() {
+      clearTimeout(timer);
+      const n = ++ticket,
+        el = $("#result");
+      if (!draft) {
+        el.textContent = "Selecione uma flag.";
+        return;
+      }
+      el.textContent = "Calculando…";
+      timer = setTimeout(async () => {
+        try {
+          let props;
+          try {
+            props = JSON.parse($("#properties").value);
+            if (!props || Array.isArray(props) || typeof props !== "object")
+              throw Error();
+          } catch {
+            throw Error("Informe as propriedades como um objeto JSON.");
+          }
+          const subject = {
+            id: $("#who").value.trim(),
+            groups: $("#groups")
+              .value.split(",")
+              .map((x) => x.trim())
+              .filter(Boolean),
+            properties: props,
+          };
+          const d = await api("preview", { flag: draft, subject });
+          if (ticket !== n) return;
+          const pct = d.rule ? draft.rules[d.rule - 1].percent : 0;
+          const msg = {
+            disabled: "A flag está desligada.",
+            unmatched: "Nenhuma regra corresponde ao perfil.",
+            outside: "Fora do percentual da regra " + d.rule + ".",
+            included: "Incluído pela regra " + d.rule + ".",
+          }[d.reason];
+          el.innerHTML =
+            '<strong class="' +
+            (d.enabled ? "yes" : "no") +
+            '">' +
+            (d.enabled ? "Com acesso" : "Sem acesso") +
+            "</strong><p>" +
+            esc(msg) +
+            "</p>" +
+            (d.rule
+              ? '<div class="meter"><div style="width:' +
+                pct +
+                '%"></div><i style="left:' +
+                d.bucket / 100 +
+                '%"></i></div><div class="spread"><span>Rollout ' +
+                pct +
+                "%</span><span>Posição " +
+                (d.bucket / 100).toLocaleString("pt-BR") +
+                "%</span></div>"
+              : "");
+        } catch (err) {
+          if (ticket === n) el.textContent = err.message;
+        }
+      }, 180);
+    }
+    async function publish(action) {
+      if (busy) return;
+      if (
+        action === "undo" &&
+        !confirm("Restaurar a versão anterior de todas as flags?")
+      )
+        return;
+      if (
+        action === "delete" &&
+        !confirm("Excluir esta flag e interromper o acesso?")
+      )
+        return;
+      const flags = config.flags.filter((f) => f.key !== selected);
+      if (action === "save") {
+        if (!draft.key || flags.some((f) => f.key === draft.key)) {
+          notice("Escolha uma chave única.", true);
+          return;
+        }
+        flags.unshift(draft);
+      }
+      busy = true;
+      list();
+      $("#edit").inert = true;
+      try {
+        const next = { revision: config.revision, flags };
+        if (demo) {
+          if (action === "undo") next.flags = historyStack.pop();
+          else {
+            if (action === "save")
+              await api("preview", { flag: draft, subject: sample });
+            historyStack.push(config.flags);
+          }
+          config = { ...next, revision: config.revision + 1 };
+        } else config = await api(action === "undo" ? "undo" : "state", next);
+        show(config.flags[0]);
+        notice(
+          demo
+            ? "Aplicado só nesta página."
+            : "Versão " + config.revision + " publicada.",
+        );
+      } catch (e) {
+        notice(e.message, true);
+      } finally {
+        busy = false;
+        $("#edit").inert = false;
+        list();
+      }
+    }
+    $("#edit").oninput = (e) => {
+      const t = e.target,
+        k = t.dataset.k;
+      if (t.id === "key" || t.id === "description") draft[t.id] = t.value;
+      else if (k) {
+        const a = t.closest("article"),
+          r = draft.rules[+a.dataset.i],
+          row = t.closest(".predicate");
+        if (k === "percent") {
+          r.percent = Math.min(
+            100,
+            Math.max(0, Math.round(Number(t.value) || 0)),
+          );
+          a.querySelectorAll('[data-k="percent"]').forEach((x) => {
+            if (x !== t || t.value !== "") x.value = r.percent;
+          });
+        } else if (k === "group") r.group = t.value.trim();
+        else {
+          const p = r.conditions[+row.dataset.j];
+          if (k === "op") {
+            p.op = t.value;
+            if (p.op === "exists") delete p.value;
+            else if (p.value === undefined) p.value = "";
+            change(true);
+            return;
+          }
+          if (k === "property") p.property = t.value.trim();
+          if (k === "value") {
+            p.value = t.value;
+            try {
+              const v = JSON.parse(t.value);
+              if (["number", "boolean", "string"].includes(typeof v))
+                p.value = v;
+            } catch {}
+          }
+        }
+      } else return;
+      change();
+    };
+    $("#edit").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b || busy) return;
+      const op = b.dataset.do;
+      if (op === "example") {
+        show({ ...example, enabled: false }, true);
+        return;
+      }
+      if (op === "cancel") {
+        show(config.flags.find((f) => f.key === selected) || config.flags[0]);
+        notice();
+        return;
+      }
+      if (["save", "delete"].includes(op)) {
+        publish(op);
+        return;
+      }
+      if (op === "toggle") draft.enabled = !draft.enabled;
+      else if (op === "add") {
+        if (draft.rules.length >= 20) return;
+        draft.rules.push(defaultRule());
+      } else {
+        const i = +b.closest("article").dataset.i,
+          r = draft.rules[i];
+        if (op === "addProp") {
+          r.conditions ??= [];
+          if (r.conditions.length >= 12) return;
+          r.conditions.push({ property: "", op: "eq", value: "" });
+        }
+        if (op === "removeProp")
+          r.conditions.splice(+b.closest(".predicate").dataset.j, 1);
+        if (op === "remove") draft.rules.splice(i, 1);
+        if (op === "up" || op === "down") {
+          const j = i + (op === "up" ? -1 : 1);
+          [draft.rules[i], draft.rules[j]] = [draft.rules[j], draft.rules[i]];
+        }
+      }
+      change(true);
+    };
+    $("#new").onclick = () => {
+      if (abandon()) {
+        notice();
+        show({ key: "", enabled: false, rules: [defaultRule()] }, true);
+        $("#key").focus();
+      }
+    };
+    $("#undo").onclick = () => {
+      if (abandon()) publish("undo");
+    };
+    $("#list").onclick = (e) => {
+      const t = e.target.closest("[data-select]");
+      if (t && abandon()) {
+        notice();
+        show(config.flags.find((f) => f.key === t.dataset.select));
+      }
+    };
+    $("#search").oninput = list;
+    $("#tester").oninput = preview;
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty && !demo) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+    (async () => {
+      try {
+        if (!demo) config = await api("state");
+        show(config.flags[0]);
+      } catch (e) {
+        notice(e.message, true);
+        $("#new").disabled = $("#undo").disabled = true;
+      }
+    })();
+  </script>
+</html>

@@ -2078,6 +2078,8 @@
               "</button>",
           )
           .join("");
+        $("nav").insertAdjacentHTML("beforeend",'<button id="flagsNav"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V4c6-5 9 4 15-1v11c-6 5-9-4-15 1"/></svg>Feature flags</button>');
+        $("#flagsNav").onclick=()=>location.assign(location.pathname.replace(/\/$/,"")+"/flags");
         $("h1").textContent = views[view];
         $("#trail").innerHTML =
           icon("screen") +

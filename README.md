@@ -19,6 +19,12 @@ Open the [demo](http://localhost:8080/demo) with synthetic data. Sign in to the 
 
 The default deployment binds to localhost. PostgreSQL listens on a private Unix socket. Back up the database and store the encryption key separately. Losing the key makes the events unreadable. Do not overwrite `.env` when upgrading.
 
+## Feature flags
+
+Open the [rollout demo](http://localhost:8080/demo/flags) or [manage flags](http://localhost:8080/flags) using Basic auth with user `admin` and `RASTRO_ADMIN_TOKEN`. Existing installations can add a new random 32-byte hex token to their private .env and recreate the service. Management is disabled when that token is absent. Keep it separate from both telemetry credentials.
+
+[Connect your groups and user properties](sdk/README.md#feature-flags). Evaluate flags locally on the backend and return only the results to clients.
+
 ## Collect a trace
 
 Send batches from your authenticated backend. Keep both tokens out of mobile apps. Replace the timestamp with the event time in milliseconds.
@@ -35,7 +41,7 @@ A successful upload returns HTTP 204. Use the same session UUID throughout a lau
 
 ![Request and related events](assets/session.png)
 
-- Event kinds include `startup`, `splash`, `navigation`, `screen`, `tap`, `network`, `server`, `error` `crash` and `log`.
+- Event kinds include `startup`, `splash`, `navigation`, `screen`, `tap`, `network`, `server`, `error`, `crash` and `log`.
 - Additional fields include `action`, `screen`, `error` (exception class) and `frames` (up to 24 symbols). Use stable identifiers and route templates. Never send user text, credentials, query parameters or raw request bodies.
 - Replay reconstructs the event sequence. It contains no screenshots, video or audio. The mobile instrumentation is supplied by the integrating app.
 - Limits are 40 events per batch, 64 KiB per request, 32 MiB per rolling day and seven days of storage. The dashboard reads up to 6,000 recent batches or 16 MiB and calculates percentiles locally.

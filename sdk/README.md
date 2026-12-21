@@ -44,3 +44,25 @@ Inside a handler call `sdk.Log(r.Context(), "warn", "cache", "cache.miss")`. Emi
 ## iOS and Android
 
 Use the same [batch contract](../README.md#collect-a-trace) behind your own authenticated relay. Set X-App-Platform, X-App-Version, X-Session-ID and X-Request-ID. Add a log event with kind `log`, a millisecond timestamp, a level of `debug`, `info`, `warn` or `error`, a component such as `config` and a stable message identifier such as `config.updated`. Include requestId when processing a request. Native crash collection and durable queues are app-specific.
+
+## Feature flags
+
+Open `/flags` with the admin credential. Add a flag and set the ordered rules. Use `/demo/flags` to try it without writing to the database.
+
+- Each rule accepts a group name supplied by your app, custom property conditions and an integer percentage from 0 to 100. A blank group matches every group. All conditions must match. The first matching rule wins, including at 0%. Place any catch-all rule last.
+- Properties are typed. Supply strings, booleans or numbers. Missing values never match, even for `neq`. Operators are `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `prefix` and `exists`. Group and property names are case-sensitive.
+- Use a stable opaque user ID across devices. A SHA-256 bucket over the flag key and user ID keeps the same assignment as percentages change. Each eligible user gets the specified probability, so small groups can differ from the target percentage.
+- Fetch `GET /v1/flags` with the server-side read token, decode into `flags.Config` and call `Validate()` before replacing your local snapshot. Rules evaluate locally. User properties never need to leave your application server.
+- Alternatively POST a Subject to `/v1/flags/evaluate` with the read token, `X-Rastro-Flags: 1` and JSON. Use the same shape as the Go example. The response contains only boolean results. Never put a Rastro token in an app or use a flag as an authorization check.
+
+```go
+// import "github.com/giovaniif/rastro/sdk/flags"
+subject := flags.Subject{
+    ID: account.ID,
+    Groups: []string{"beta", "subscribers"},
+    Properties: map[string]any{"plan": "pro", "points": 120, "verified": true},
+}
+enabled := config.Evaluate(subject)["new-panel"]
+```
+
+Admin writes POST the full configuration to `/flags/state` with a separate admin token, `X-Rastro-Flags: 1` and the current revision. A stale revision returns 409. The last 25 encrypted snapshots are retained. Undo republishes the previous snapshot as a new revision.

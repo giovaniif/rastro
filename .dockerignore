@@ -9,3 +9,8 @@
 
 !sdk/
 !sdk/*.go
+
+!flags*.go
+!sdk/flags/
+!sdk/flags/*.go
+!sdk/flags/editor.html

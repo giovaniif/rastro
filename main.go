@@ -83,9 +83,9 @@ func (b Batch) valid(now time.Time) bool {
 }
 
 type service struct {
-	db          *pgxpool.Pool
-	box         cipher.AEAD
-	write, read string
+	db                 *pgxpool.Pool
+	box                cipher.AEAD
+	write, read, admin string
 }
 
 func equal(a, b string) bool {
@@ -173,6 +173,7 @@ func (s *service) data(ctx context.Context) ([]Batch, error) {
 }
 func (s *service) routes() http.Handler {
 	mux := http.NewServeMux()
+	s.flagsRoutes(mux)
 	mux.HandleFunc("POST /v1/batches", s.ingest)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		if s.db != nil && s.db.Ping(r.Context()) != nil {
@@ -224,6 +225,9 @@ func (s *service) init(ctx context.Context, url string) error {
 	if err != nil {
 		return errors.New("database unavailable")
 	}
+	if _, err = s.db.Exec(ctx, flagsSchema); err != nil {
+		return errors.New("flag store unavailable")
+	}
 	purge := func() {
 		if _, err := s.db.Exec(ctx, "DELETE FROM batches WHERE received<now()-interval '7 days'"); err != nil {
 			log.Print("retention job failed")
@@ -253,6 +257,10 @@ func main() {
 	if os.Getenv("RASTRO_DEMO_ONLY") != "1" {
 		s.write = os.Getenv("RASTRO_WRITE_TOKEN")
 		s.read = os.Getenv("RASTRO_READ_TOKEN")
+		s.admin = os.Getenv("RASTRO_ADMIN_TOKEN")
+		if s.admin != "" && (len(s.admin) < 32 || s.admin == s.read || s.admin == s.write) {
+			log.Fatal("set a separate flag administration token")
+		}
 		key, err := hex.DecodeString(os.Getenv("RASTRO_DATA_KEY"))
 		if len(s.read) < 32 || len(s.write) < 32 || s.write == s.read || err != nil || len(key) != 32 {
 			log.Fatal("set independent read/write tokens and a 32-byte hex data key")
