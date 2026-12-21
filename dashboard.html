@@ -1041,6 +1041,28 @@
       max-height: 210px;
       overflow: auto;
     }
+    .inspect dl {
+      margin: 0;
+      max-height: 220px;
+      overflow: auto;
+      font:
+        11px/1.6 ui-monospace,
+        monospace;
+    }
+    .inspect dl div {
+      display: grid;
+      grid-template-columns: minmax(105px, 32%) 1fr;
+      gap: 10px;
+      padding: 5px 0;
+      border-top: 1px solid #ffffff10;
+    }
+    .inspect dt {
+      color: #bab5d3;
+    }
+    .inspect dd {
+      margin: 0;
+      white-space: pre-wrap;
+    }
     .inspect .mask {
       color: #f6b679;
     }
@@ -1368,6 +1390,14 @@
                   "Content-Type": ["application/json"],
                   "X-Request-Id": [net.requestId],
                   "X-App-Platform": [os],
+                  "User-Agent": [
+                    os === "ios"
+                      ? "CFNetwork/1568.100.1 Darwin/24.0.0"
+                      : os === "android"
+                        ? "okhttp/4.12.0"
+                        : "Chrome/143.0.0.0",
+                  ],
+                  "X-Forwarded-For": ["ipv4#4c30d27510bd"],
                   Authorization: ["[redacted]"],
                   Cookie: ["[redacted]"],
                 },
@@ -2078,8 +2108,12 @@
               "</button>",
           )
           .join("");
-        $("nav").insertAdjacentHTML("beforeend",'<button id="flagsNav"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V4c6-5 9 4 15-1v11c-6 5-9-4-15 1"/></svg>Feature flags</button>');
-        $("#flagsNav").onclick=()=>location.assign(location.pathname.replace(/\/$/,"")+"/flags");
+        $("nav").insertAdjacentHTML(
+          "beforeend",
+          '<button id="flagsNav"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V4c6-5 9 4 15-1v11c-6 5-9-4-15 1"/></svg>Feature flags</button>',
+        );
+        $("#flagsNav").onclick = () =>
+          location.assign(location.pathname.replace(/\/$/, "") + "/flags");
         $("h1").textContent = views[view];
         $("#trail").innerHTML =
           icon("screen") +
@@ -2218,6 +2252,50 @@
         sheet.showModal();
         sheet.scrollTop = 0;
         paint();
+      }
+      function headerDetails(headers) {
+        const rows = [],
+          hidden = [];
+        const first = [
+          "user-agent",
+          "x-forwarded-for",
+          "content-type",
+          "origin",
+        ];
+        const rank = (name) => {
+          const i = first.indexOf(name.toLowerCase());
+          return i < 0 ? first.length : i;
+        };
+        for (const [name, values] of Object.entries(headers).sort(
+          ([a], [b]) => rank(a) - rank(b) || a.localeCompare(b),
+        )) {
+          const visible = values.filter((v) => v !== "[redacted]");
+          if (visible.length < values.length) hidden.push(esc(name));
+          if (visible.length)
+            rows.push(
+              "<div><dt>" +
+                esc(name) +
+                "</dt><dd>" +
+                esc(visible.join("\n")) +
+                "</dd></div>",
+            );
+        }
+        let result =
+          "<details open><summary>Headers · " +
+          rows.length +
+          "</summary>" +
+          (rows.length
+            ? "<dl>" + rows.join("") + "</dl>"
+            : "<small>Nenhum valor disponível.</small>") +
+          "</details>";
+        if (hidden.length)
+          result +=
+            '<details class="protected"><summary>Headers protegidos · ' +
+            hidden.length +
+            "</summary><small>" +
+            hidden.join(" · ") +
+            "<br>Valores sensíveis ou fora da lista permitida foram descartados na coleta.</small></details>";
+        return result;
       }
       function paint() {
         const s = active,
@@ -2359,9 +2437,12 @@
             esc(linked.find((q) => q.http)?.route || e.route) +
             "<details open><summary>Body</summary><pre>" +
             ("body" in h ? code(h.body) : "Sem corpo") +
-            "</pre></details><details open><summary>Headers</summary><pre>" +
-            code(h.headers || {}) +
-            "</pre></details><small>Dados sensíveis ficam ocultos.</small></div>"
+            "</pre></details>" +
+            headerDetails(h.headers || {}) +
+            (/ipv[46]#[a-f0-9]{12}/.test(JSON.stringify(h.headers))
+              ? "<small>A mesma referência indica o mesmo IP.</small>"
+              : "") +
+            "</div>"
           : ["network", "server"].includes(e.kind)
             ? '<p class="muted">Detalhes HTTP indisponíveis para esta requisição.</p>'
             : "";

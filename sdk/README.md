@@ -41,6 +41,10 @@ handler := trace.Wrap(api)
 
 Inside a handler call `sdk.Log(r.Context(), "warn", "cache", "cache.miss")`. Emit receives an sdk.Batch. Send it from a bounded worker to `POST /v1/batches` as JSON using a bearer write token. Avoid instrumenting that endpoint. HTTP request details come from bytes read by the handler. Unread, invalid or oversized bodies are hidden. The middleware caps capture at 8 KiB and only records mapped JSON fields. Sensitive fields and non-allowlisted header values are masked again at ingestion. Supply only technical identifiers. Never pass free-form input, secrets or raw exception messages.
 
+The Go middleware keeps known browser, OS and HTTP library versions from User-Agent. Origin and Referer are limited to the matching request host and scheme. The inspector groups discarded header values separately. Old traces keep only the data captured at the time.
+
+Set `Middleware.ReferenceKey` to a server secret of at least 32 random bytes to correlate forwarded addresses across requests. The middleware replaces IPs with keyed references before calling Emit. Without a key, IPs stay hidden. Use `sdk.Reference(key, "project", id)` for similar opaque IDs inside Body. Use a separate namespace for each type of ID. Key rotation starts a new set of references. Treat these as pseudonymous data and never use them for authentication.
+
 ## iOS and Android
 
 Use the same [batch contract](../README.md#collect-a-trace) behind your own authenticated relay. Set X-App-Platform, X-App-Version, X-Session-ID and X-Request-ID. Add a log event with kind `log`, a millisecond timestamp, a level of `debug`, `info`, `warn` or `error`, a component such as `config` and a stable message identifier such as `config.updated`. Include requestId when processing a request. Native crash collection and durable queues are app-specific.

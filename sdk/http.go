@@ -82,7 +82,9 @@ func scrub(value any, depth int) any {
 
 // Sanitize is also applied independently at ingestion. Only allowlisted header
 // values survive. Additional header names are retained for debugging.
-func (h *HTTP) Sanitize() {
+func (h *HTTP) Sanitize() { h.sanitize(nil) }
+
+func (h *HTTP) sanitize(key []byte) {
 	clean := make(http.Header)
 	for k, vs := range h.Headers {
 		if len(clean) >= 64 {
@@ -91,15 +93,12 @@ func (h *HTTP) Sanitize() {
 		if !keyName.MatchString(k) || unsafe.MatchString(k) {
 			continue
 		}
-		if !safeHeader.MatchString(k) || len(vs) > 8 {
+		if len(vs) > 8 {
 			clean.Set(k, Mask)
 			continue
 		}
 		for _, v := range vs {
-			if len(v) > 256 || unsafe.MatchString(v) {
-				v = Mask
-			}
-			clean.Add(k, v)
+			clean.Add(k, headerValue(k, v, h.Headers.Get("Host"), key))
 		}
 	}
 	h.Headers = clean
@@ -153,9 +152,12 @@ func Log(ctx context.Context, level, component, message string) {
 // Middleware observes only requests accepted by Select. Emit should enqueue
 // promptly. Select must supply validated IDs, a version and a route template.
 type Middleware struct {
-	Select func(*http.Request) (session, requestID, version, route string)
-	Body   func(route string, fields map[string]any) map[string]any
-	Emit   func(Batch)
+	// ReferenceKey is an optional server secret of at least 32 random bytes.
+	// Without it, forwarded IP addresses are masked.
+	ReferenceKey []byte
+	Select       func(*http.Request) (session, requestID, version, route string)
+	Body         func(route string, fields map[string]any) map[string]any
+	Emit         func(Batch)
 }
 
 func (m Middleware) Wrap(next http.Handler) http.Handler {
@@ -197,7 +199,7 @@ func (m Middleware) Wrap(next http.Handler) http.Handler {
 					h.Body = m.Body(route, fields)
 				}
 			}
-			h.Sanitize()
+			h.sanitize(m.ReferenceKey)
 			level, msg := "info", "request.completed"
 			if rec.status >= 500 {
 				level, msg = "error", "request.failed"
