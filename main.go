@@ -1,4 +1,4 @@
-// Rastro stores a small, structured mobile event stream for one project.
+// Rastro stores a small, structured application event stream for one project.
 package main
 
 import (
@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/giovaniif/rastro/sdk"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -31,46 +32,48 @@ var page []byte
 //go:embed assets/manrope.woff2
 var font []byte
 
-type Event struct {
-	Kind     string   `json:"kind"`
-	At       int64    `json:"at"`
-	Duration int64    `json:"durationMs,omitempty"`
-	Screen   string   `json:"screen,omitempty"`
-	Action   string   `json:"action,omitempty"`
-	Route    string   `json:"route,omitempty"`
-	Status   int      `json:"status,omitempty"`
-	Request  string   `json:"requestId,omitempty"`
-	Error    string   `json:"error,omitempty"`
-	Frames   []string `json:"frames,omitempty"`
-}
-type Batch struct {
-	Session  string  `json:"session"`
-	Platform string  `json:"platform"`
-	Version  string  `json:"version"`
-	Events   []Event `json:"events"`
-}
+type Event = sdk.Event
+type Batch sdk.Batch
 
 var (
 	id        = regexp.MustCompile(`(?i)^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
 	version   = regexp.MustCompile(`^[0-9]{1,5}(\.[0-9]{1,5}){0,3}$`)
 	name      = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9._$]{0,159}(:[0-9]{1,8})?$`)
 	route     = regexp.MustCompile(`^/[A-Za-z0-9._/-]{0,100}$`)
-	kind      = regexp.MustCompile(`^(startup|splash|tap|navigation|network|screen|error|crash|server)$`)
+	kind      = regexp.MustCompile(`^(startup|splash|tap|navigation|network|screen|error|crash|server|log)$`)
 	sensitive = regexp.MustCompile(`[A-Z2-7]{13}|(?i:[0-9a-f]{32})`)
 )
 
 func (b Batch) valid(now time.Time) bool {
-	if !id.MatchString(b.Session) || !version.MatchString(b.Version) || (b.Platform != "ios" && b.Platform != "android") || len(b.Events) < 1 || len(b.Events) > 40 {
+	if !id.MatchString(b.Session) || !version.MatchString(b.Version) || (b.Platform != "ios" && b.Platform != "android" && b.Platform != "web" && b.Platform != "backend") || len(b.Events) < 1 || len(b.Events) > 40 {
 		return false
 	}
 	for _, e := range b.Events {
+		if e.Kind == "log" {
+			if e.Level != "info" && e.Level != "warn" && e.Level != "debug" && e.Level != "error" || e.Message == "" || e.Component == "" {
+				return false
+			}
+		} else if e.Message != "" || e.Component != "" || e.Level != "" {
+			return false
+		}
+		if e.HTTP != nil {
+			if (e.Kind != "server" && e.Kind != "network") || e.Request == "" || e.Route == "" {
+				return false
+			}
+			switch e.HTTP.Method {
+			case "GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS":
+			default:
+				return false
+			}
+			e.HTTP.Sanitize()
+		}
 		if !kind.MatchString(e.Kind) || e.At < now.Add(-7*24*time.Hour).UnixMilli() || e.At > now.Add(time.Hour).UnixMilli() || e.Duration < 0 || e.Duration > 86400000 || len(e.Frames) > 24 || e.Status != 0 && (e.Status < 100 || e.Status > 599) {
 			return false
 		}
 		if e.Request != "" && !id.MatchString(e.Request) || e.Route != "" && (!route.MatchString(e.Route) || sensitive.MatchString(e.Route)) {
 			return false
 		}
-		for _, s := range append([]string{e.Screen, e.Action, e.Error}, e.Frames...) {
+		for _, s := range append([]string{e.Screen, e.Action, e.Error, e.Component, e.Message}, e.Frames...) {
 			if s != "" && (!name.MatchString(s) || sensitive.MatchString(s)) {
 				return false
 			}
@@ -126,7 +129,12 @@ func (s *service) ingest(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(503)
 		return
 	}
-	if usage+int64(len(sealed)) > 4<<20 {
+	if usage+int64(len(sealed)) > 32<<20 {
+		var exists bool
+		if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM batches WHERE id=$1)", key[:]).Scan(&exists); err == nil && exists {
+			w.WriteHeader(204)
+			return
+		}
 		w.WriteHeader(429)
 		return
 	}
@@ -144,10 +152,15 @@ func (s *service) data(ctx context.Context) ([]Batch, error) {
 	}
 	defer rows.Close()
 	out := []Batch{}
+	total := 0
 	for rows.Next() {
 		var key, payload []byte
 		if err := rows.Scan(&key, &payload); err != nil {
 			return nil, err
+		}
+		total += len(payload)
+		if total > 16<<20 {
+			break
 		}
 		raw, err := s.box.Open(nil, nil, payload, key)
 		var b Batch

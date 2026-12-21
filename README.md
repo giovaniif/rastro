@@ -1,6 +1,6 @@
 # Rastro
 
-Self-hosted diagnostics for iOS and Android. Open an incident to replay the sequence of screens, taps, requests and stack frames around a failure. Explore startup, splash and navigation latency by version and platform.
+Self-hosted diagnostics for iOS, Android, web and backend services. [Connect an app](sdk/README.md) with the browser adapter, Go middleware or event API. Open an incident to replay the sequence of screens, taps, requests and stack frames around a failure. Explore startup, splash and navigation latency by version and platform.
 
 ![Overview with synthetic traffic](assets/dashboard.png)
 
@@ -35,10 +35,10 @@ A successful upload returns HTTP 204. Use the same session UUID throughout a lau
 
 ![Request and related events](assets/session.png)
 
-- Event kinds include `startup`, `splash`, `navigation`, `screen`, `tap`, `network`, `server`, `error` and `crash`.
+- Event kinds include `startup`, `splash`, `navigation`, `screen`, `tap`, `network`, `server`, `error` `crash` and `log`.
 - Additional fields include `action`, `screen`, `error` (exception class) and `frames` (up to 24 symbols). Use stable identifiers and route templates. Never send user text, credentials, query parameters or raw request bodies.
 - Replay reconstructs the event sequence. It contains no screenshots, video or audio. The mobile instrumentation is supplied by the integrating app.
-- Limits are 40 events per batch, 64 KiB per request, 4 MiB per rolling day and seven days of storage. The dashboard reads the latest 6,000 batches and calculates percentiles locally.
+- Limits are 40 events per batch, 64 KiB per request, 32 MiB per rolling day and seven days of storage. The dashboard reads up to 6,000 recent batches or 16 MiB and calculates percentiles locally.
 - For remote access, terminate TLS at a trusted reverse proxy, limit request rates there and restrict dashboard access. The API distinguishes read and write credentials. This deployment serves one project.
 
 ## Develop

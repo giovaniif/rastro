@@ -960,6 +960,135 @@
         line-height: 1.65;
       }
     }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+    .tools .search {
+      margin: 0;
+      flex: 1;
+      min-width: 160px;
+    }
+    .stream {
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .line {
+      width: 100%;
+      text-align: left;
+      padding: 14px 20px;
+      display: grid;
+      align-items: center;
+      gap: 14px;
+      grid-template-columns: 105px 90px 90px minmax(0, 1fr) 100px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .line:hover {
+      background: #f6f5ff;
+    }
+    .line .tag {
+      justify-self: start;
+    }
+    .line code {
+      font-size: 12px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .line small {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+    }
+    .line .sid {
+      font-family: monospace;
+      color: var(--muted);
+    }
+    .inspect {
+      background: #18182c;
+      color: #e1deff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .inspect .method {
+      color: #5be3ba;
+      font-weight: 800;
+    }
+    .inspect summary {
+      padding: 8px 0;
+      cursor: pointer;
+      font-weight: 700;
+      color: #c3b9ff;
+    }
+    .inspect details {
+      border-top: 1px solid #3a384f;
+      margin-top: 9px;
+    }
+    .inspect pre {
+      font:
+        11px/1.65 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+      max-height: 210px;
+      overflow: auto;
+    }
+    .inspect .mask {
+      color: #f6b679;
+    }
+    .inspect small {
+      color: #bab5d3;
+    }
+    .logtext {
+      font:
+        12px/1.7 ui-monospace,
+        monospace;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    .trace:has(.inspect) .events {
+      max-height: clamp(150px, 26vh, 280px);
+    }
+    .player {
+      justify-content: start;
+    }
+    .tabs {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    @media (max-width: 790px) {
+      .line {
+        grid-template-columns: 80px 1fr 80px;
+        gap: 8px;
+        padding: 12px;
+      }
+      .line .sid,
+      .line > .icon {
+        display: none;
+      }
+      .line .msg {
+        grid-column: 1/-1;
+      }
+      .replay {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stream .panelhead {
+        align-items: start;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .trace:has(.inspect) .events {
+        max-height: 20vh;
+      }
+    }
   </style>
   <body>
     <aside>
@@ -998,6 +1127,8 @@
             <option value="">Todas as plataformas</option>
             <option value="ios">iOS</option>
             <option value="android">Android</option>
+            <option value="web">Web</option>
+            <option value="backend">Backend</option>
           </select>
           <select id="version" aria-label="Versão">
             <option value="">Todas as versões</option>
@@ -1018,7 +1149,7 @@
       <main></main>
       <div class="footer" id="foot"></div>
     </div>
-    <dialog id="sheet" aria-label="Replay da sessão"></dialog>
+    <dialog id="sheet" aria-label="Detalhes da sessão"></dialog>
     <script type="application/json" id="payload">
       __DATA__
     </script>
@@ -1026,6 +1157,9 @@
       const $ = (s) => document.querySelector(s),
         all = (s) => [...document.querySelectorAll(s)];
       const glyphs = {
+        log: "M3 4h18v16H3zM6 9l3 3-3 3m6 0h5",
+        web: "M3 4h18v16H3zM3 9h18M6 6h1",
+        backend: "M3 3h18v7H3zM3 14h18v7H3zM7 6h2M7 17h2",
         grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
         crash: "M13 2 4 14h7l-1 8 10-13h-8z",
         error: "M12 3 2 20h20L12 3Zm0 6v5m0 3v.1",
@@ -1096,6 +1230,7 @@
         crash: "Crash",
         network: "Requisição",
         server: "Servidor",
+        log: "Log",
         navigation: "Navegação",
       };
       const names = {
@@ -1122,8 +1257,12 @@
         sessions: "Sessões",
         speed: "Desempenho",
         network: "Rede",
+        log: "Logs",
       };
-      const platform = (p) => (p === "ios" ? "iOS" : "Android");
+      const platform = (p) =>
+        ({ ios: "iOS", android: "Android", backend: "Backend", web: "Web" })[
+          p
+        ] || "App";
       const color = {
         purple: ["#7355ef", "#eeeaff"],
         orange: ["#de7631", "#fff1e4"],
@@ -1157,7 +1296,7 @@
               Math.floor(rand() * 4294967295)
                 .toString(16)
                 .padStart(8, "0") + "-4c97-4371-af0a-000000000001";
-          const os = i % 3 ? "ios" : "android",
+          const os = ["android", "ios", "web", "ios"][i % 4],
             v = i % 5 ? "1.8.4" : "1.8.3",
             events = [];
           function add(sec, kind, props) {
@@ -1166,10 +1305,16 @@
           const boot = 365 + rand() * 355 + 120 * Math.sin(age * 0.7);
           add(0.1, "startup", { durationMs: Math.round(boot) });
           add(0.5, "splash", { durationMs: Math.round(120 + 210 * rand()) });
+          add(0.6, "log", {
+            level: "info",
+            component: "app",
+            message: "app.started",
+          });
           add(1, "screen", { screen: "home" });
           add(1.5, "network", {
-            requestId: session + "1",
+            requestId: session.slice(0, -1) + "2",
             route: "/config",
+            http: { method: "GET", headers: { Accept: ["application/json"] } },
             durationMs: Math.round(100 + 90 * rand()),
             status: 200,
           });
@@ -1185,15 +1330,63 @@
             bad = i % 5 === 2,
             status = failure ? (bad ? 400 : 500) : 200;
           const net = {
-            requestId: session + "2",
+            requestId: session.slice(0, -1) + "3",
             route,
             status,
             durationMs: Math.round((failure ? 625 : 139) + rand() * 225),
             screen: "market",
           };
           add(9, "network", net);
+          add(9.01, "log", {
+            requestId: net.requestId,
+            level: failure ? "warn" : "info",
+            component: "http",
+            message: failure ? "request.failed" : "request.completed",
+          });
+          const backend = [
+            {
+              kind: "log",
+              at: start + 8860,
+              requestId: net.requestId,
+              level: failure ? (bad ? "warn" : "error") : "info",
+              component: "lineup",
+              message: failure
+                ? bad
+                  ? "formation.invalid"
+                  : "storage.timeout"
+                : "lineup.saved",
+              route,
+            },
+            {
+              kind: "server",
+              at: start + 8980,
+              ...net,
+              durationMs: net.durationMs - 28,
+              http: {
+                method: "POST",
+                headers: {
+                  "Content-Type": ["application/json"],
+                  "X-Request-Id": [net.requestId],
+                  "X-App-Platform": [os],
+                  Authorization: ["[redacted]"],
+                  Cookie: ["[redacted]"],
+                },
+                body: {
+                  formation: "4-3-3",
+                  slot: i % 11,
+                  revision: 13,
+                  token: "[redacted]",
+                },
+              },
+            },
+          ];
+          data.push({
+            session,
+            version: "2.1.0",
+            platform: "backend",
+            events: backend,
+          });
           if (failure) {
-            add(9.02, "server", { ...net, durationMs: net.durationMs - 28 });
             add(9.2, "error", {
               ...net,
               error: bad ? "ValidationError" : "HTTPError",
@@ -1221,9 +1414,21 @@
       const source = demo ? samples() : batches;
       const groups = new Map();
       for (const b of source) {
-        const key = [b.session, b.platform, b.version].join(":");
+        const key = b.session.toLowerCase();
         if (!groups.has(key)) groups.set(key, { ...b, events: [], key });
-        groups.get(key).events.push(...b.events);
+        const session = groups.get(key);
+        if (b.platform !== "backend") {
+          session.platform = b.platform;
+          session.version = b.version;
+        }
+        session.events.push(
+          ...b.events.map((e) => ({
+            ...e,
+            requestId: e.requestId?.toLowerCase(),
+            source: b.platform,
+            build: b.version,
+          })),
+        );
       }
       const sessions = [...groups.values()];
       for (const [i, s] of sessions.entries()) {
@@ -1257,7 +1462,8 @@
           return true;
         });
       };
-      let view = "grid",
+      let severity = "",
+        view = "grid",
         visible = [],
         events = [],
         errors = [],
@@ -1269,9 +1475,11 @@
         tab = "all",
         timer,
         selection = "";
-      const getSession = (n) => sessions.find((x) => x.id === Number(n));
+      const byId = new Map(sessions.map((s) => [s.id, s]));
+      const getSession = (n) => byId.get(Number(n));
       const go = (k) => {
         view = k;
+        severity = "";
         offset = 0;
         search = "";
         selection = "";
@@ -1281,15 +1489,15 @@
       $("#source").innerHTML =
         icon("screen") +
         "<div>" +
-        (demo ? "App de exemplo" : "Mobile") +
-        "<br><small>iOS e Android</small></div>";
+        (demo ? "App de exemplo" : "Aplicações") +
+        "<br><small>Mobile · Web · Backend</small></div>";
       $("#mode").innerHTML = demo
         ? '<span class="tag warn"><i class="dot"></i>Demo · dados simulados</span>'
         : '<span class="tag good"><i class="dot"></i>Dados do aplicativo</span>';
       $("#github").innerHTML = icon("external") + "Código no GitHub";
       $("#refresh").innerHTML = icon("refresh");
       $("#refresh").onclick = () => location.reload();
-      for (const v of [...new Set(sessions.map((s) => s.version))]
+      for (const v of [...new Set(source.map((b) => b.version))]
         .sort()
         .reverse())
         $("#version").add(new Option("v" + v, v));
@@ -1375,10 +1583,15 @@
           metric(
             "Sessões",
             pt(visible.length),
-            pt(visible.filter((s) => s.platform === "ios").length) +
-              " iOS · " +
-              pt(visible.filter((s) => s.platform === "android").length) +
-              " Android",
+            pt(
+              visible.filter((s) => ["ios", "android"].includes(s.platform))
+                .length,
+            ) +
+              " mobile · " +
+              pt(visible.filter((s) => s.platform === "web").length) +
+              " web · " +
+              pt(visible.filter((s) => s.platform === "backend").length) +
+              " backend",
             "sessions",
             "purple",
             hist(visible, 14).map((x) => x.length),
@@ -1717,23 +1930,141 @@
           "</div>"
         );
       }
+      function streamRows() {
+        const logs = view === "log";
+        const list = (logs ? events.filter((e) => e.kind === "log") : requests)
+          .filter(
+            (e) =>
+              (!severity ||
+                (logs
+                  ? e.level === severity
+                  : String(e.status || 0).startsWith(severity))) &&
+              (!search ||
+                [
+                  e.route,
+                  e.requestId,
+                  e.status,
+                  e.level,
+                  e.component,
+                  e.message,
+                  e.source,
+                  e.build,
+                  getSession(e.s).session,
+                ]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(search)),
+          )
+          .sort((a, b) => b.at - a.at);
+        if (!list.length) return empty();
+        return (
+          list
+            .slice(offset, offset + 15)
+            .map((e) => {
+              const s = getSession(e.s),
+                level = logs ? e.level : e.status || "Offline",
+                tone = logs
+                  ? { error: "bad", warn: "warn", info: "good" }[level] || ""
+                  : fault(e)
+                    ? "bad"
+                    : "good";
+              return (
+                '<button class="line" data-session="' +
+                e.s +
+                '" data-event="' +
+                e.index +
+                '"><span>' +
+                clock(e.at, hours() > 24) +
+                '</span><span class="flex">' +
+                icon(e.source) +
+                platform(e.source) +
+                '</span><span class="tag ' +
+                tone +
+                '">' +
+                esc(String(level).toUpperCase()) +
+                '</span><span class="msg"><code>' +
+                esc(logs ? e.message : e.route) +
+                "</code><small>" +
+                esc(
+                  (logs ? e.component : ms(e.durationMs || 0)) +
+                    " · v" +
+                    e.build +
+                    (e.requestId ? " · " + e.requestId.slice(0, 8) : ""),
+                ) +
+                '</small></span><span class="sid">' +
+                esc(s.session.slice(0, 8)) +
+                "</span>" +
+                icon("chev") +
+                "</button>"
+              );
+            })
+            .join("") +
+          '<div class="bar pager"><small>' +
+          pt(offset + 1) +
+          "–" +
+          pt(Math.min(offset + 15, list.length)) +
+          " de " +
+          pt(list.length) +
+          '</small><div><button data-page="-1" ' +
+          (!offset ? "disabled" : "") +
+          '>Anterior</button><button data-page="1" ' +
+          (offset + 15 >= list.length ? "disabled" : "") +
+          ">Próxima</button></div></div>"
+        );
+      }
+      function stream() {
+        const logs = view === "log";
+        const options = logs
+          ? { info: "Info", warn: "Aviso", error: "Erro", debug: "Debug" }
+          : { 2: "2xx", 3: "3xx", 4: "4xx", 5: "5xx", 0: "Offline" };
+        return (
+          '<section class="panel stream"><div class="bar panelhead"><h2>' +
+          (logs ? "Logs dos aplicativos" : "Requisições") +
+          '</h2><select id="severity" aria-label="Filtrar registros"><option value="">' +
+          (logs ? "Todos os níveis" : "Todos os status") +
+          "</option>" +
+          Object.entries(options)
+            .map(
+              ([v, n]) =>
+                '<option value="' +
+                v +
+                '" ' +
+                (severity === v ? "selected" : "") +
+                ">" +
+                n +
+                "</option>",
+            )
+            .join("") +
+          '</select></div><div class="pad tools"><input class="search" type="search" aria-label="Buscar registros" placeholder="' +
+          (logs
+            ? "Mensagem, componente, sessão ou ID…"
+            : "Rota, sessão ou ID da requisição…") +
+          '"></div><div class="rows">' +
+          streamRows() +
+          "</div></section>"
+        );
+      }
       function render() {
         const cutoff = now - hours() * 36e5,
           p = $("#platform").value,
           v = $("#version").value;
-        visible = sessions.filter(
-          (s) =>
-            s.end >= cutoff &&
-            (!p || s.platform === p) &&
-            (!v || s.version === v),
-        );
-        events = visible.flatMap((s) => s.events.filter((e) => e.at >= cutoff));
+        const matches = (e) =>
+          e.at >= cutoff && (!p || e.source === p) && (!v || e.build === v);
+        visible = sessions
+          .filter((s) => s.events.some(matches))
+          .map((s) => {
+            const selected = s.events.find(matches);
+            return p || v
+              ? { ...s, platform: selected.source, version: selected.build }
+              : s;
+          });
+        events = visible.flatMap((s) => s.events.filter(matches));
         errors = dedup(events.filter(fault));
-        requests = dedup(
-          events.filter(
-            (e) => e.kind === "network" || e.kind === "server" || e.status,
-          ),
-        );
+        requests = dedup([
+          ...events.filter((e) => e.kind === "network"),
+          ...events.filter((e) => e.kind === "server"),
+          ...events.filter((e) => e.kind === "error" && e.status),
+        ]);
         $("nav").innerHTML = Object.entries(views)
           .map(
             ([k, title]) =>
@@ -1774,31 +2105,43 @@
           incidents(4) +
           "</section></div>";
         $("main").innerHTML =
-          view === "sessions"
-            ? '<input type="search" class="search" placeholder="Buscar sessão, rota, tela ou requisição…" aria-label="Buscar sessão"><section class="panel rows">' +
-              rows(15) +
-              "</section>"
-            : summary() +
-              (view === "grid"
-                ? overview + recent
-                : view === "error"
-                  ? '<section class="panel pad list"><h2>Falhas agrupadas · ' +
-                    pt(errors.length) +
-                    ' eventos</h2><p class="muted">Abra um grupo para investigar a ocorrência mais recente.</p>' +
-                    incidents() +
-                    "</section>"
-                  : '<section class="panel pad list"><h2>' +
-                    (view === "network"
-                      ? "Latência por rota"
-                      : "Tempo por etapa") +
-                    '</h2><p class="muted">Selecione uma linha para abrir a sessão mais lenta.</p>' +
-                    performanceTable() +
-                    "</section>");
+          view === "log"
+            ? stream()
+            : view === "sessions"
+              ? '<input type="search" class="search" placeholder="Buscar sessão, rota, tela ou requisição…" aria-label="Buscar sessão"><section class="panel rows">' +
+                rows(15) +
+                "</section>"
+              : summary() +
+                (view === "grid"
+                  ? overview + recent
+                  : view === "error"
+                    ? '<section class="panel pad list"><h2>Falhas agrupadas · ' +
+                      pt(errors.length) +
+                      ' eventos</h2><p class="muted">Abra um grupo para investigar a ocorrência mais recente.</p>' +
+                      incidents() +
+                      "</section>"
+                    : '<section class="panel pad list"><h2>' +
+                      (view === "network"
+                        ? "Latência por rota"
+                        : "Tempo por etapa") +
+                      '</h2><p class="muted">Selecione uma linha para abrir a sessão mais lenta.</p>' +
+                      performanceTable() +
+                      "</section>");
+        if (view === "network")
+          $("main").insertAdjacentHTML("beforeend", stream());
+        if ($("#severity"))
+          $("#severity").onchange = (ev) => {
+            severity = ev.target.value;
+            offset = 0;
+            $(".rows").innerHTML = streamRows();
+          };
+        if ($(".search")) $(".search").value = search;
         if ($(".search"))
           $(".search").oninput = (e) => {
             search = e.target.value.trim().toLowerCase();
             offset = 0;
-            $(".rows").innerHTML = rows(15);
+            $(".rows").innerHTML =
+              view === "sessions" ? rows(15) : streamRows();
           };
         graph();
       }
@@ -1826,7 +2169,11 @@
           clock(s.start, true) +
           '</small></div><button class="close" aria-label="Fechar">' +
           icon("close") +
-          '</button></div><div class="replay"><section class="player"><small>REPLAY POR EVENTOS</small><div class="phone"></div><input aria-label="Evento da sessão" type="range" id="range" min="0" max="' +
+          '</button></div><div class="replay"><section class="player"><small>' +
+          (s.events.some((e) => e.kind === "tap" || e.kind === "screen")
+            ? "REPLAY POR EVENTOS"
+            : "EVENTOS TÉCNICOS") +
+          '</small><div class="phone"></div><input aria-label="Evento da sessão" type="range" id="range" min="0" max="' +
           (s.events.length - 1) +
           '"><div class="bar"><small id="position"></small><div class="flex"><button aria-label="Anterior" id="prev">' +
           icon("prev") +
@@ -1867,15 +2214,20 @@
           }, 850);
         };
         sheet.showModal();
+        sheet.scrollTop = 0;
         paint();
       }
       function paint() {
         const s = active,
           e = s.events[cursor];
         const title = (e) =>
-          labels[e.kind] +
+          platform(e.source) +
           " · " +
-          (e.route || e.error || e.action || screen(e.screen));
+          (e.kind === "log"
+            ? e.message
+            : labels[e.kind] +
+              " · " +
+              (e.route || e.error || e.action || screen(e.screen)));
         $(".phone").innerHTML =
           icon(e.kind) +
           "<small>" +
@@ -1893,7 +2245,7 @@
           '</b><span class="tag ' +
           (fault(e) ? "bad" : "") +
           '">' +
-          esc(e.error || e.route || e.action || labels[e.kind]) +
+          esc(e.message || e.error || e.route || e.action || labels[e.kind]) +
           "</span><small>" +
           [
             e.status ? "HTTP " + e.status : "",
@@ -1908,6 +2260,7 @@
           all: "Linha do tempo",
           network: "Rede",
           failure: "Falhas",
+          log: "Logs",
         })
           .map(
             ([k, title]) =>
@@ -1923,9 +2276,11 @@
         const ev = s.events.filter(
           (q) =>
             tab === "all" ||
-            (tab === "network"
-              ? ["network", "server"].includes(q.kind)
-              : fault(q)),
+            (tab === "log"
+              ? q.kind === "log"
+              : tab === "network"
+                ? ["network", "server"].includes(q.kind)
+                : fault(q)),
         );
         $(".events").innerHTML =
           ev
@@ -1952,7 +2307,9 @@
             )
             .join("") || '<p class="empty">Nenhum evento nesta aba.</p>';
         const chosen = $(".event.active");
-        if (chosen) chosen.scrollIntoView({ block: "nearest" });
+        if (chosen)
+          $(".events").scrollTop =
+            chosen.offsetTop - $(".events").offsetTop - 70;
         const linked = s.events.filter(
           (q) => e.requestId && q.requestId === e.requestId,
         );
@@ -1984,9 +2341,52 @@
               " ↗</button>"
             : "",
         ].filter(Boolean);
-        $("#stack").innerHTML = trace.length
-          ? '<div class="frames">' + trace.join("<br>") + "</div>"
-          : "";
+        const h =
+          linked.find((q) => q.kind === "server" && q.http)?.http ||
+          e.http ||
+          linked.find((q) => q.http)?.http;
+        const code = (x) =>
+          esc(JSON.stringify(x, null, 2)).replaceAll(
+            "[redacted]",
+            '<span class="mask">[oculto]</span>',
+          );
+        const http = h
+          ? '<div class="inspect"><strong class="method">' +
+            esc(h.method) +
+            "</strong> " +
+            esc(linked.find((q) => q.http)?.route || e.route) +
+            "<details open><summary>Body</summary><pre>" +
+            ("body" in h ? code(h.body) : "Sem corpo") +
+            "</pre></details><details open><summary>Headers</summary><pre>" +
+            code(h.headers || {}) +
+            "</pre></details><small>Dados sensíveis ficam ocultos.</small></div>"
+          : ["network", "server"].includes(e.kind)
+            ? '<p class="muted">Detalhes HTTP indisponíveis para esta requisição.</p>'
+            : "";
+        const log =
+          e.kind === "log"
+            ? '<div class="logtext"><b>' +
+              esc(e.level.toUpperCase()) +
+              "</b> · " +
+              esc(e.component) +
+              " · " +
+              esc(e.message) +
+              "</div>"
+            : "";
+        $("#stack").innerHTML =
+          '<div class="logtext">' +
+          esc(
+            platform(e.source) + " · v" + e.build + " · " + clock(e.at, true),
+          ) +
+          "</div>" +
+          log +
+          http +
+          (trace.length
+            ? '<div class="frames">' + trace.join("<br>") + "</div>"
+            : "");
+        $("#stack")
+          .querySelectorAll("[data-index]")
+          .forEach((btn) => (btn.title = "Abrir evento relacionado"));
       }
       document.addEventListener("click", (ev) => {
         const b = ev.target.closest("button");
@@ -2003,11 +2403,29 @@
         }
         if (d.tab) {
           tab = d.tab;
+          const match = (s) =>
+            tab === "log"
+              ? s.kind === "log"
+              : tab === "network"
+                ? ["network", "server"].includes(s.kind)
+                : tab === "failure"
+                  ? fault(s)
+                  : true;
+          if (!match(active.events[cursor])) {
+            const first =
+              active.events.find(
+                (q) =>
+                  match(q) &&
+                  q.requestId &&
+                  q.requestId === active.events[cursor].requestId,
+              ) || active.events.find(match);
+            if (first) cursor = first.index;
+          }
           paint();
         }
         if (d.page) {
           offset = Math.max(0, offset + 15 * Number(d.page));
-          $(".rows").innerHTML = rows(15);
+          $(".rows").innerHTML = view === "sessions" ? rows(15) : streamRows();
         }
       });
       window.addEventListener("resize", graph);

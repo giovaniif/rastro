@@ -6,6 +6,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"encoding/json"
+	"github.com/giovaniif/rastro/sdk"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -82,5 +83,29 @@ func TestDatabase(t *testing.T) {
 	}
 	if _, err = s.data(ctx); err == nil {
 		t.Fatal("tamper accepted")
+	}
+}
+
+func TestFullStack(t *testing.T) {
+	for _, p := range []string{"ios", "android", "backend", "web"} {
+		b := fixture()
+		b.Platform = p
+		b.Events[0].Kind = "log"
+		b.Events[0].Level = "warn"
+		b.Events[0].Component = "api"
+		b.Events[0].Message = "cache.miss"
+		if !b.valid(time.Now()) {
+			t.Fatal(p)
+		}
+		b.Events[0].Message = "raw message with username"
+		if b.valid(time.Now()) {
+			t.Fatal("accepted free text")
+		}
+	}
+	b := fixture()
+	b.Events[0].Request = b.Session
+	b.Events[0].HTTP = &sdk.HTTP{Method: "POST", Headers: http.Header{"Cookie": {"abc"}, "X-Device": {"raw"}}, Body: map[string]any{"access_token": "secret", "revision": 2}}
+	if !b.valid(time.Now()) || b.Events[0].HTTP.Headers.Get("Cookie") != sdk.Mask || b.Events[0].HTTP.Body.(map[string]any)["access_token"] != sdk.Mask {
+		t.Fatal("unfiltered HTTP")
 	}
 }

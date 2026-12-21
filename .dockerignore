@@ -6,3 +6,6 @@
 !dashboard.html
 !assets/
 !assets/manrope.woff2
+
+!sdk/
+!sdk/*.go
