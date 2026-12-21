@@ -1,5 +1,5 @@
 // Rastro browser adapter. Use a same-origin relay. Never embed write tokens.
-function createRastro({ endpoint, version, routes }) {
+function createRastro({ endpoint, version, routes, canSend = () => true }) {
   const id = () => globalThis.crypto?.randomUUID?.();
   const session = id();
   const queue = [];
@@ -17,7 +17,7 @@ function createRastro({ endpoint, version, routes }) {
   async function flush() {
     clearTimeout(timer);
     timer = null;
-    if (sending || !queue.length) return;
+    if (sending || !queue.length || !canSend()) return;
     sending = true;
     const events = queue.slice(0, 32);
     try {

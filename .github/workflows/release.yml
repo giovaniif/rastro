@@ -27,6 +27,7 @@ jobs:
         env:
           RASTRO_TEST_URL: postgres://postgres:disposable-ci@localhost:5432/postgres?sslmode=disable
         run: |
+          node --test sdk/browser.test.cjs
           go mod verify
           go vet ./...
           go test -race -count=1 ./...

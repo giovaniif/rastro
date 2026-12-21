@@ -10,13 +10,14 @@ Bundle [browser.js](browser.js) with your frontend. Point the adapter at your ow
 const trace = createRastro({
   endpoint: "/telemetry",
   version: "1.0.0",
-  routes: ["/api/feed"]
+  routes: ["/api/feed"],
+  canSend: () => signedIn
 })
 const result = await trace.request("/api/feed")
 trace.log("info", "feed", "feed.loaded")
 ```
 
-The relay verifies the user's session, applies quotas, accepts only web events with known fields, and forwards the JSON batch to Rastro. Never proxy arbitrary JSON under the write token. The adapter records latency, status, application startup and JavaScript failure classes. It does not patch fetch or capture typed input.
+Set `signedIn` when the browser has an authenticated session and call `trace.flush()`. Pending browser events stay in memory until the relay can accept them. The relay verifies the user's session, applies quotas, accepts only web events with known fields, and forwards the JSON batch to Rastro. Never proxy arbitrary JSON under the write token. The adapter records latency, status, application startup and JavaScript failure classes. It does not patch fetch or capture typed input.
 
 ## Go API
 
